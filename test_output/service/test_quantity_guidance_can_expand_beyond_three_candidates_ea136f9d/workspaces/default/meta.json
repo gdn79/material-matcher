@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_quantity_guidance_can_expand_beyond_three_candidates_ea136f9d\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_quantity_guidance_can_expand_beyond_three_candidates_ea136f9d\\estimate_many.csv",
-  "estimate_count": "1",
-  "purchase_path": "test_output\\service\\test_quantity_guidance_can_expand_beyond_three_candidates_ea136f9d\\purchase_many.csv",
-  "purchase_count": "6"
-}

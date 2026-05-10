@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_export_training_dataset_writes_files_7e0c848f\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_export_training_dataset_writes_files_7e0c848f\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_export_training_dataset_writes_files_7e0c848f\\purchase.csv",
-  "purchase_count": "3"
-}

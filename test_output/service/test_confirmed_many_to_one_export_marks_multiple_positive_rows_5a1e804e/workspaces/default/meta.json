@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_5a1e804e\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_5a1e804e\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_5a1e804e\\purchase.csv",
-  "purchase_count": "3"
-}

@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_candidate_quantity_projection_uses_backend_coverage_logic_78ab613d\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_candidate_quantity_projection_uses_backend_coverage_logic_78ab613d\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_candidate_quantity_projection_uses_backend_coverage_logic_78ab613d\\purchase.csv",
-  "purchase_count": "3"
-}

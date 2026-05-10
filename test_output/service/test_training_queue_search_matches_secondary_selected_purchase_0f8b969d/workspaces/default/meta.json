@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_training_queue_search_matches_secondary_selected_purchase_0f8b969d\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_training_queue_search_matches_secondary_selected_purchase_0f8b969d\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_training_queue_search_matches_secondary_selected_purchase_0f8b969d\\purchase.csv",
-  "purchase_count": "3"
-}

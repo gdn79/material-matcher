@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_can_select_specific_candidate_for_match_f736c6af\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_can_select_specific_candidate_for_match_f736c6af\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_can_select_specific_candidate_for_match_f736c6af\\purchase.csv",
-  "purchase_count": "3"
-}

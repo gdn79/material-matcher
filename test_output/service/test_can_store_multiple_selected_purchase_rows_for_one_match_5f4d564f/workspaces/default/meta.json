@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_can_store_multiple_selected_purchase_rows_for_one_match_5f4d564f\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_can_store_multiple_selected_purchase_rows_for_one_match_5f4d564f\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_can_store_multiple_selected_purchase_rows_for_one_match_5f4d564f\\purchase.csv",
-  "purchase_count": "3"
-}

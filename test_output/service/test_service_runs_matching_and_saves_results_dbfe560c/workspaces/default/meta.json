@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_service_runs_matching_and_saves_results_dbfe560c\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_service_runs_matching_and_saves_results_dbfe560c\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_service_runs_matching_and_saves_results_dbfe560c\\purchase.csv",
-  "purchase_count": "2"
-}

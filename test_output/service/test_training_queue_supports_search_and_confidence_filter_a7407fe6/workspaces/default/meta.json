@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_training_queue_supports_search_and_confidence_filter_a7407fe6\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_training_queue_supports_search_and_confidence_filter_a7407fe6\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_training_queue_supports_search_and_confidence_filter_a7407fe6\\purchase.csv",
-  "purchase_count": "3"
-}

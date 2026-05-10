@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_confirm_requires_force_on_overflow_05280245\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_confirm_requires_force_on_overflow_05280245\\estimate.csv",
-  "estimate_count": "2",
-  "purchase_path": "test_output\\service\\test_confirm_requires_force_on_overflow_05280245\\purchase.csv",
-  "purchase_count": "3"
-}

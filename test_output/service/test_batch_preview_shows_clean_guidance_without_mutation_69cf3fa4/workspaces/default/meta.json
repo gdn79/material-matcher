@@ -1,8 +1,0 @@
-{
-  "ksr_path": "test_output\\service\\test_batch_preview_shows_clean_guidance_without_mutation_69cf3fa4\\ksr.xlsx",
-  "ksr_count": "2",
-  "estimate_path": "test_output\\service\\test_batch_preview_shows_clean_guidance_without_mutation_69cf3fa4\\estimate_preview_internal.csv",
-  "estimate_count": "1",
-  "purchase_path": "test_output\\service\\test_batch_preview_shows_clean_guidance_without_mutation_69cf3fa4\\purchase_preview_internal.csv",
-  "purchase_count": "2"
-}

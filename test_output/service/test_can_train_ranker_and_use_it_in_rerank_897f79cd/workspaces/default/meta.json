@@ -1,0 +1,10 @@
+{
+  "ksr_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_897f79cd\\ksr.xlsx",
+  "ksr_count": "2",
+  "estimate_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_897f79cd\\estimate.csv",
+  "estimate_count": "2",
+  "purchase_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_897f79cd\\purchase.csv",
+  "purchase_count": "3",
+  "ranker_path": "D:\\CODEX\\Build\\test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_897f79cd\\workspaces\\default\\ranker\\baseline_ranker.json",
+  "ranker_trained_at": "2026-04-23T07:04:42"
+}

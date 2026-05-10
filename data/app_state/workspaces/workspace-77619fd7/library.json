@@ -1,0 +1,18 @@
+[
+  {
+    "id": "b83e1b8d87",
+    "file_kind": "estimate",
+    "source_path": "D:\\CODEX\\Build\\examples\\estimate_sample.csv",
+    "original_name": "estimate_sample.csv",
+    "imported_count": 4,
+    "created_at": "2026-04-19T15:51:06+00:00"
+  },
+  {
+    "id": "a6865c9831",
+    "file_kind": "purchase",
+    "source_path": "D:\\CODEX\\Build\\examples\\purchase_sample.csv",
+    "original_name": "purchase_sample.csv",
+    "imported_count": 4,
+    "created_at": "2026-04-19T15:51:06+00:00"
+  }
+]

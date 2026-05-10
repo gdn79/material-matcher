@@ -1,0 +1,18 @@
+[
+  {
+    "id": "e2847356cf",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_confirm_requires_force_on_conflict_3d4e55b0\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-05-10T09:41:20+00:00"
+  },
+  {
+    "id": "bb7ca95f12",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_confirm_requires_force_on_conflict_3d4e55b0\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-05-10T09:41:20+00:00"
+  }
+]

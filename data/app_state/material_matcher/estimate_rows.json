@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "source_id": "e-001",
+    "raw_name": "Грунтовка глубокого проникновения Церезит CT17 10 л",
+    "normalized_name": "грунтовка глубокого проникновения церезит ct17 10 л",
+    "unit": "шт",
+    "quantity": null,
+    "ksr_code": null,
+    "metadata_json": "{}"
+  },
+  {
+    "id": 2,
+    "source_id": "e-002",
+    "raw_name": "ГКЛВ 12,5мм 1200x2500",
+    "normalized_name": "гклв 12.5мм 1200x2500",
+    "unit": "шт",
+    "quantity": null,
+    "ksr_code": null,
+    "metadata_json": "{}"
+  },
+  {
+    "id": 3,
+    "source_id": "e-003",
+    "raw_name": "Шпаклевка полимерная финишная 20 кг",
+    "normalized_name": "шпаклевка полимерная финишная 20 кг",
+    "unit": "шт",
+    "quantity": null,
+    "ksr_code": null,
+    "metadata_json": "{}"
+  },
+  {
+    "id": 4,
+    "source_id": "e-004",
+    "raw_name": "Кабель силовой ВВГнг 3х2,5",
+    "normalized_name": "кабель силовой ввгнг 3x2.5",
+    "unit": "м",
+    "quantity": null,
+    "ksr_code": null,
+    "metadata_json": "{}"
+  }
+]

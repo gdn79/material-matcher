@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "token_overlap": 1.0,
+    "same_category": 1.0,
+    "same_brand": 1.0,
+    "same_gost": 0.0,
+    "size_overlap": 0.0,
+    "same_cable_section": 0.0,
+    "same_unit": 1.0,
+    "diameter_score": 0.0,
+    "thickness_score": 0.0
+  },
+  "bias": -2.0,
+  "mode": "positive_only_fallback"
+}

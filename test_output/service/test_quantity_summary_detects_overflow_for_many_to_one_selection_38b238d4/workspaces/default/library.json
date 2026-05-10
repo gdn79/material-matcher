@@ -1,0 +1,26 @@
+[
+  {
+    "id": "9bb2afce58",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_quantity_summary_detects_overflow_for_many_to_one_selection_38b238d4\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-23T17:12:18+00:00"
+  },
+  {
+    "id": "577e21e0a9",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_quantity_summary_detects_overflow_for_many_to_one_selection_38b238d4\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-23T17:12:18+00:00"
+  },
+  {
+    "id": "6c8ef509cb",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_quantity_summary_detects_overflow_for_many_to_one_selection_38b238d4\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-04-23T17:12:18+00:00"
+  }
+]

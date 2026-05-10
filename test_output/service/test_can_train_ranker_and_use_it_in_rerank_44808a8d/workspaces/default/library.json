@@ -1,0 +1,18 @@
+[
+  {
+    "id": "48dac6e7bb",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_44808a8d\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-05-10T09:42:00+00:00"
+  },
+  {
+    "id": "8330fff76e",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_44808a8d\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-05-10T09:42:00+00:00"
+  }
+]

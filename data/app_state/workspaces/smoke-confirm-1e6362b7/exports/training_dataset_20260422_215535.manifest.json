@@ -1,0 +1,20 @@
+{
+  "export": {
+    "id": "670ea719df",
+    "version": 1,
+    "export_kind": "pairwise_training_dataset",
+    "row_count": 0,
+    "csv_path": "D:\\CODEX\\Build\\data\\app_state\\workspaces\\smoke-confirm-1e6362b7\\exports\\training_dataset_20260422_215535.csv",
+    "json_path": "D:\\CODEX\\Build\\data\\app_state\\workspaces\\smoke-confirm-1e6362b7\\exports\\training_dataset_20260422_215535.json",
+    "manifest_path": "D:\\CODEX\\Build\\data\\app_state\\workspaces\\smoke-confirm-1e6362b7\\exports\\training_dataset_20260422_215535.manifest.json",
+    "created_at": "2026-04-22T18:55:35+00:00"
+  },
+  "summary": {
+    "row_count": 0,
+    "pair_groups": 0,
+    "confirmed_matches": 0,
+    "rejected_matches": 0,
+    "positive_rows": 0,
+    "negative_rows": 0
+  }
+}

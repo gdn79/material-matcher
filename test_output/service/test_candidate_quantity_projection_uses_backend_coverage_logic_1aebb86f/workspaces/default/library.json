@@ -1,0 +1,26 @@
+[
+  {
+    "id": "658ccba1f7",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_candidate_quantity_projection_uses_backend_coverage_logic_1aebb86f\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-23T04:30:26+00:00"
+  },
+  {
+    "id": "d65393efd6",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_candidate_quantity_projection_uses_backend_coverage_logic_1aebb86f\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-23T04:30:26+00:00"
+  },
+  {
+    "id": "6078cd987d",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_candidate_quantity_projection_uses_backend_coverage_logic_1aebb86f\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-04-23T04:30:26+00:00"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ca24f06c49",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_683ae001\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-21T20:27:46+00:00"
+  },
+  {
+    "id": "4ccd4b33ff",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_683ae001\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-21T20:27:46+00:00"
+  },
+  {
+    "id": "23197d2a1b",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_683ae001\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-04-21T20:27:46+00:00"
+  }
+]

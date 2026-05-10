@@ -1,0 +1,8 @@
+{
+  "ksr_path": "test_output\\service\\test_batch_apply_clean_quantity_guidance_confirms_many_to_one_rows_a22d585d\\ksr.xlsx",
+  "ksr_count": "2",
+  "estimate_path": "test_output\\service\\test_batch_apply_clean_quantity_guidance_confirms_many_to_one_rows_a22d585d\\estimate_batch_internal.csv",
+  "estimate_count": "1",
+  "purchase_path": "test_output\\service\\test_batch_apply_clean_quantity_guidance_confirms_many_to_one_rows_a22d585d\\purchase_batch_internal.csv",
+  "purchase_count": "3"
+}

@@ -1,0 +1,8 @@
+{
+  "ksr_path": "test_output\\service\\test_confirmed_decision_boosts_future_match_034bc8ac\\ksr.xlsx",
+  "ksr_count": "2",
+  "estimate_path": "test_output\\service\\test_confirmed_decision_boosts_future_match_034bc8ac\\estimate.csv",
+  "estimate_count": "2",
+  "purchase_path": "test_output\\service\\test_confirmed_decision_boosts_future_match_034bc8ac\\purchase.csv",
+  "purchase_count": "3"
+}

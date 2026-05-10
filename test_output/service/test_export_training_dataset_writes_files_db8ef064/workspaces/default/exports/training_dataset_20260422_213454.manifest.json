@@ -1,0 +1,20 @@
+{
+  "export": {
+    "id": "c931bb0dcf",
+    "version": 1,
+    "export_kind": "pairwise_training_dataset",
+    "row_count": 2,
+    "csv_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_writes_files_db8ef064\\workspaces\\default\\exports\\training_dataset_20260422_213454.csv",
+    "json_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_writes_files_db8ef064\\workspaces\\default\\exports\\training_dataset_20260422_213454.json",
+    "manifest_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_writes_files_db8ef064\\workspaces\\default\\exports\\training_dataset_20260422_213454.manifest.json",
+    "created_at": "2026-04-22T18:34:54+00:00"
+  },
+  "summary": {
+    "row_count": 2,
+    "pair_groups": 1,
+    "confirmed_matches": 1,
+    "rejected_matches": 0,
+    "positive_rows": 1,
+    "negative_rows": 1
+  }
+}

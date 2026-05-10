@@ -1,0 +1,42 @@
+[
+  {
+    "id": "51ccd0b895",
+    "file_kind": "ksr",
+    "source_path": "C:\\Users\\Дмитрий\\Downloads\\Классификатор 13022026.xlsx",
+    "original_name": "Классификатор 13022026.xlsx",
+    "imported_count": 81301,
+    "created_at": "2026-04-21T20:31:44+00:00"
+  },
+  {
+    "id": "a4fbe053c3",
+    "file_kind": "ksr",
+    "source_path": "D:\\CODEX\\Build\\test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_2fdfb1d7\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-21T20:31:44+00:00"
+  },
+  {
+    "id": "e2856f71ce",
+    "file_kind": "estimate",
+    "source_path": "D:\\CODEX\\Build\\test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_2fdfb1d7\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-21T20:31:44+00:00"
+  },
+  {
+    "id": "b8c4d6ade7",
+    "file_kind": "purchase",
+    "source_path": "D:\\CODEX\\Build\\test_output\\service\\test_confirmed_many_to_one_export_marks_multiple_positive_rows_2fdfb1d7\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-04-21T20:31:44+00:00"
+  },
+  {
+    "id": "1a3796287f",
+    "file_kind": "ksr",
+    "source_path": "C:\\Users\\Дмитрий\\Downloads\\Классификатор 13022026.xlsx",
+    "original_name": "Классификатор 13022026.xlsx",
+    "imported_count": 81301,
+    "created_at": "2026-04-22T18:12:43+00:00"
+  }
+]

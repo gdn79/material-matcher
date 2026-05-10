@@ -1,0 +1,26 @@
+[
+  {
+    "id": "5bf75463f5",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_batch_apply_clean_quantity_guidance_confirms_many_to_one_rows_a22d585d\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-05-09T16:32:48+00:00"
+  },
+  {
+    "id": "233c1e11b8",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_batch_apply_clean_quantity_guidance_confirms_many_to_one_rows_a22d585d\\estimate_batch_internal.csv",
+    "original_name": "estimate_batch_internal.csv",
+    "imported_count": 1,
+    "created_at": "2026-05-09T16:32:48+00:00"
+  },
+  {
+    "id": "6d1d069f3b",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_batch_apply_clean_quantity_guidance_confirms_many_to_one_rows_a22d585d\\purchase_batch_internal.csv",
+    "original_name": "purchase_batch_internal.csv",
+    "imported_count": 3,
+    "created_at": "2026-05-09T16:32:48+00:00"
+  }
+]

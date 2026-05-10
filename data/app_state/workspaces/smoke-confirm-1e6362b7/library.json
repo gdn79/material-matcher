@@ -1,0 +1,26 @@
+[
+  {
+    "id": "8eb22ce170",
+    "file_kind": "ksr",
+    "source_path": "C:\\Users\\Дмитрий\\Downloads\\Классификатор 13022026.xlsx",
+    "original_name": "Классификатор 13022026.xlsx",
+    "imported_count": 81301,
+    "created_at": "2026-04-19T16:28:45+00:00"
+  },
+  {
+    "id": "e86832020e",
+    "file_kind": "estimate",
+    "source_path": "examples/estimate_sample.csv",
+    "original_name": "estimate_sample.csv",
+    "imported_count": 4,
+    "created_at": "2026-04-19T16:28:47+00:00"
+  },
+  {
+    "id": "a204553aca",
+    "file_kind": "purchase",
+    "source_path": "examples/purchase_sample.csv",
+    "original_name": "purchase_sample.csv",
+    "imported_count": 4,
+    "created_at": "2026-04-19T16:28:47+00:00"
+  }
+]

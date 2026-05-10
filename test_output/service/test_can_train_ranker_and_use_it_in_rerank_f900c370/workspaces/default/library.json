@@ -1,0 +1,26 @@
+[
+  {
+    "id": "e6f971f991",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_f900c370\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-22T18:48:43+00:00"
+  },
+  {
+    "id": "8076b58f37",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_f900c370\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-22T18:48:43+00:00"
+  },
+  {
+    "id": "7c925b48dc",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_f900c370\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-04-22T18:48:43+00:00"
+  }
+]

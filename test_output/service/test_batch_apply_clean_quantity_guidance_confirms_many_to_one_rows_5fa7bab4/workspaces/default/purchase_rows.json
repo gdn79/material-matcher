@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "source_id": "p-21",
+    "raw_name": "Грунтовка Церезит CT17 10 л",
+    "normalized_name": "грунтовка церезит ct17 10 л",
+    "unit": "шт",
+    "quantity": 3,
+    "price": 100,
+    "signature": "p-21::шт",
+    "metadata_json": "{\"signature\": \"p-21::шт\"}"
+  },
+  {
+    "id": 2,
+    "source_id": "p-22",
+    "raw_name": "Грунтовка Церезит CT17 дополнительная",
+    "normalized_name": "грунтовка церезит ct17 дополнительная",
+    "unit": "шт",
+    "quantity": 1,
+    "price": 50,
+    "signature": "p-22::шт",
+    "metadata_json": "{\"signature\": \"p-22::шт\"}"
+  },
+  {
+    "id": 3,
+    "source_id": "p-23",
+    "raw_name": "Шпаклевка полимерная 20 кг",
+    "normalized_name": "шпаклевка полимерная 20 кг",
+    "unit": "шт",
+    "quantity": 2,
+    "price": 50,
+    "signature": "p-23::шт",
+    "metadata_json": "{\"signature\": \"p-23::шт\"}"
+  }
+]

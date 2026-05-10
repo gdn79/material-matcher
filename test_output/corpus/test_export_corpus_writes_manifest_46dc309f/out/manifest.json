@@ -1,0 +1,13 @@
+{
+  "row_count": 1,
+  "roles": {
+    "actual": {
+      "files": 1,
+      "rows": 1,
+      "kept_rows": 1
+    }
+  },
+  "files": [
+    "actual.csv"
+  ]
+}

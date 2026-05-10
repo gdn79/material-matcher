@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "estimate_row_id": 1,
+    "ksr_code": "14.3.01.01-0201",
+    "selected_purchase_id": 1,
+    "score": 0.369,
+    "confidence": "low",
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[\"unit differs: л != шт\", \"token overlap: ['глубокого', 'грунтовка', 'проникновения']\", \"same category: primer\"]",
+    "created_at": "2026-04-19T16:17:14+00:00",
+    "candidates": [
+      {
+        "purchase_row_id": 1,
+        "score": 0.369,
+        "confidence": "low",
+        "reasons_json": "[\"unit differs: л != шт\", \"token overlap: ['глубокого', 'грунтовка', 'проникновения']\", \"same category: primer\"]",
+        "rank_index": 1
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "estimate_row_id": 2,
+    "ksr_code": "01.6.01.02-0006",
+    "selected_purchase_id": 2,
+    "score": 0.46,
+    "confidence": "low",
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[\"unit differs: м2 != шт\", \"token overlap: ['12.5мм', 'гкл']\", \"same category: drywall\", \"thickness delta: 0.0\"]",
+    "created_at": "2026-04-19T16:17:14+00:00",
+    "candidates": [
+      {
+        "purchase_row_id": 2,
+        "score": 0.46,
+        "confidence": "low",
+        "reasons_json": "[\"unit differs: м2 != шт\", \"token overlap: ['12.5мм', 'гкл']\", \"same category: drywall\", \"thickness delta: 0.0\"]",
+        "rank_index": 1
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "estimate_row_id": 3,
+    "ksr_code": "59.1.14.05-0136",
+    "selected_purchase_id": 3,
+    "score": 0.65,
+    "confidence": "medium",
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[\"unit differs: кг != шт\", \"token overlap: ['полимерная', 'финишная', 'шпаклевка']\", \"same category: putty\"]",
+    "created_at": "2026-04-19T16:17:14+00:00",
+    "candidates": [
+      {
+        "purchase_row_id": 3,
+        "score": 0.65,
+        "confidence": "medium",
+        "reasons_json": "[\"unit differs: кг != шт\", \"token overlap: ['полимерная', 'финишная', 'шпаклевка']\", \"same category: putty\"]",
+        "rank_index": 1
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "estimate_row_id": 4,
+    "ksr_code": "59.1.21.01-1554",
+    "selected_purchase_id": 4,
+    "score": 0.713,
+    "confidence": "medium",
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[\"unit differs: 1000 м != м\", \"token overlap: ['3x2.5', 'ввгнг', 'кабель']\", \"same category: cable\", \"same brand: ввгнг\", \"same size token: ['3x2.5']\", \"same cable section: 3x2.5\"]",
+    "created_at": "2026-04-19T16:17:14+00:00",
+    "candidates": [
+      {
+        "purchase_row_id": 4,
+        "score": 0.713,
+        "confidence": "medium",
+        "reasons_json": "[\"unit differs: 1000 м != м\", \"token overlap: ['3x2.5', 'ввгнг', 'кабель']\", \"same category: cable\", \"same brand: ввгнг\", \"same size token: ['3x2.5']\", \"same cable section: 3x2.5\"]",
+        "rank_index": 1
+      }
+    ]
+  }
+]

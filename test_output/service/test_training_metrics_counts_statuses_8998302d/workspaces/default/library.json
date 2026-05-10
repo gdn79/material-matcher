@@ -1,0 +1,26 @@
+[
+  {
+    "id": "e3a08ab0a1",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_training_metrics_counts_statuses_8998302d\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-05-09T16:49:12+00:00"
+  },
+  {
+    "id": "82b999b6f6",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_training_metrics_counts_statuses_8998302d\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-05-09T16:49:12+00:00"
+  },
+  {
+    "id": "80f99484bd",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_training_metrics_counts_statuses_8998302d\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-05-09T16:49:12+00:00"
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "id": 1,
+    "estimate_row_id": 1,
+    "ksr_code": "01.1.01.01-0001",
+    "selected_purchase_ids": [
+      1
+    ],
+    "score": 0.839,
+    "confidence": "high",
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[\"confirmed by previous review\", \"token overlap: ['10', 'ct17', 'глубокого', 'грунтовка', 'л', 'проникновения', 'церезит']\", \"same category: primer\", \"same brand: ct17\", \"same unit: шт\", \"ranker rerank: 0.541\"]",
+    "created_at": "2026-04-23T17:30:32+00:00",
+    "candidates": [
+      {
+        "purchase_row_id": 1,
+        "score": 0.839,
+        "confidence": "high",
+        "reasons_json": "[\"confirmed by previous review\", \"token overlap: ['10', 'ct17', 'глубокого', 'грунтовка', 'л', 'проникновения', 'церезит']\", \"same category: primer\", \"same brand: ct17\", \"same unit: шт\", \"ranker rerank: 0.541\"]",
+        "rank_index": 1
+      },
+      {
+        "purchase_row_id": 3,
+        "score": 0.548,
+        "confidence": "low",
+        "reasons_json": "[\"token overlap: ['ct17', 'грунтовка', 'л']\", \"same category: primer\", \"same brand: ct17\", \"same unit: шт\", \"ranker rerank: 0.501\"]",
+        "rank_index": 2
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "estimate_row_id": 2,
+    "ksr_code": "01.1.01.01-0002",
+    "selected_purchase_ids": [],
+    "score": null,
+    "confidence": null,
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[]",
+    "created_at": "2026-04-23T17:30:32+00:00",
+    "candidates": []
+  }
+]

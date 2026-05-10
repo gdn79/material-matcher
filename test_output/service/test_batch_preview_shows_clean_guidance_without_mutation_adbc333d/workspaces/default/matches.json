@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "estimate_row_id": 1,
+    "ksr_code": "01.1.01.01-0001",
+    "selected_purchase_ids": [
+      1
+    ],
+    "score": 0.701,
+    "confidence": "medium",
+    "status": "review",
+    "review_comment": "",
+    "reasons_json": "[\"token overlap: ['10', 'ct17', 'грунтовка', 'л', 'церезит']\", \"same category: primer\", \"same brand: ct17\", \"same unit: шт\"]",
+    "created_at": "2026-05-09T16:32:48+00:00",
+    "candidates": [
+      {
+        "purchase_row_id": 1,
+        "score": 0.701,
+        "confidence": "medium",
+        "reasons_json": "[\"token overlap: ['10', 'ct17', 'грунтовка', 'л', 'церезит']\", \"same category: primer\", \"same brand: ct17\", \"same unit: шт\"]",
+        "rank_index": 1
+      },
+      {
+        "purchase_row_id": 2,
+        "score": 0.573,
+        "confidence": "medium",
+        "reasons_json": "[\"token overlap: ['ct17', 'грунтовка', 'церезит']\", \"same category: primer\", \"same brand: ct17\", \"same unit: шт\"]",
+        "rank_index": 2
+      }
+    ]
+  }
+]

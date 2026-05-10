@@ -1,0 +1,12 @@
+[
+  {
+    "id": "e8118788e7",
+    "version": 1,
+    "export_kind": "pairwise_training_dataset",
+    "row_count": 3,
+    "csv_path": "D:\\CODEX\\Build\\test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_72fa462e\\workspaces\\default\\exports\\training_dataset_20260422_214602.csv",
+    "json_path": "D:\\CODEX\\Build\\test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_72fa462e\\workspaces\\default\\exports\\training_dataset_20260422_214602.json",
+    "manifest_path": "D:\\CODEX\\Build\\test_output\\service\\test_can_train_ranker_and_use_it_in_rerank_72fa462e\\workspaces\\default\\exports\\training_dataset_20260422_214602.manifest.json",
+    "created_at": "2026-04-22T18:46:02+00:00"
+  }
+]

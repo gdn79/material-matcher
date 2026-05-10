@@ -1,0 +1,17 @@
+[
+  {
+    "role": "actual",
+    "source_file": "actual.csv",
+    "source_row_id": "1",
+    "raw_name": "Кабель ВВГнг 3х2,5",
+    "normalized_name": "кабель ввгнг 3x2.5",
+    "unit": "м",
+    "kind": "material",
+    "category": "cable",
+    "brand": "ввгнг",
+    "gost": "",
+    "size_tokens": "",
+    "numeric_tokens": "3 | 2.5",
+    "metadata_json": "{}"
+  }
+]

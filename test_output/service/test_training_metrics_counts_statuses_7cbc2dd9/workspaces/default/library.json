@@ -1,0 +1,18 @@
+[
+  {
+    "id": "be25ac29c7",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_training_metrics_counts_statuses_7cbc2dd9\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-05-10T09:42:00+00:00"
+  },
+  {
+    "id": "68b73a71aa",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_training_metrics_counts_statuses_7cbc2dd9\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 3,
+    "created_at": "2026-05-10T09:42:00+00:00"
+  }
+]

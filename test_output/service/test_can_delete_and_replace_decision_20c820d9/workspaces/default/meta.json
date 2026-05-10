@@ -1,0 +1,8 @@
+{
+  "ksr_path": "test_output\\service\\test_can_delete_and_replace_decision_20c820d9\\ksr.xlsx",
+  "ksr_count": "2",
+  "estimate_path": "test_output\\service\\test_can_delete_and_replace_decision_20c820d9\\estimate.csv",
+  "estimate_count": "2",
+  "purchase_path": "test_output\\service\\test_can_delete_and_replace_decision_20c820d9\\purchase.csv",
+  "purchase_count": "3"
+}

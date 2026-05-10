@@ -1,0 +1,12 @@
+[
+  {
+    "id": "792ebb047f",
+    "version": 1,
+    "export_kind": "pairwise_training_dataset",
+    "row_count": 3,
+    "csv_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_marks_train_test_split_ad55effd\\workspaces\\default\\exports\\training_dataset_20260510_122159.csv",
+    "json_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_marks_train_test_split_ad55effd\\workspaces\\default\\exports\\training_dataset_20260510_122159.json",
+    "manifest_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_marks_train_test_split_ad55effd\\workspaces\\default\\exports\\training_dataset_20260510_122159.manifest.json",
+    "created_at": "2026-05-10T09:21:59+00:00"
+  }
+]

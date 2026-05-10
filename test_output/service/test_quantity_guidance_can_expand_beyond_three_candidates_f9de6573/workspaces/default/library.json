@@ -1,0 +1,26 @@
+[
+  {
+    "id": "2dca1097e4",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_quantity_guidance_can_expand_beyond_three_candidates_f9de6573\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-23T17:12:18+00:00"
+  },
+  {
+    "id": "f9a7a7a042",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_quantity_guidance_can_expand_beyond_three_candidates_f9de6573\\estimate_many.csv",
+    "original_name": "estimate_many.csv",
+    "imported_count": 1,
+    "created_at": "2026-04-23T17:12:18+00:00"
+  },
+  {
+    "id": "9322f5aa7d",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_quantity_guidance_can_expand_beyond_three_candidates_f9de6573\\purchase_many.csv",
+    "original_name": "purchase_many.csv",
+    "imported_count": 6,
+    "created_at": "2026-04-23T17:12:18+00:00"
+  }
+]

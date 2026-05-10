@@ -1,0 +1,43 @@
+{
+  "export": {
+    "id": "a96d6e8c05",
+    "version": 1,
+    "export_kind": "pairwise_training_dataset",
+    "row_count": 3,
+    "csv_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_marks_train_test_split_064419e6\\workspaces\\default\\exports\\training_dataset_20260510_122016.csv",
+    "json_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_marks_train_test_split_064419e6\\workspaces\\default\\exports\\training_dataset_20260510_122016.json",
+    "manifest_path": "D:\\CODEX\\Build\\test_output\\service\\test_export_training_dataset_marks_train_test_split_064419e6\\workspaces\\default\\exports\\training_dataset_20260510_122016.manifest.json",
+    "created_at": "2026-05-10T09:20:16+00:00"
+  },
+  "summary": {
+    "row_count": 3,
+    "pair_groups": 2,
+    "confirmed_matches": 1,
+    "rejected_matches": 1,
+    "positive_rows": 1,
+    "negative_rows": 2,
+    "train_rows": 3,
+    "test_rows": 0,
+    "train_groups": 2,
+    "test_groups": 0
+  },
+  "evaluation": {
+    "splits": {
+      "train": {
+        "rows": 3,
+        "positive_rows": 1,
+        "negative_rows": 2,
+        "groups": 2
+      }
+    },
+    "health_checks": {
+      "has_train_split": true,
+      "has_test_split": false,
+      "train_has_positive": true,
+      "train_has_negative": true,
+      "test_has_positive": false,
+      "test_has_negative": false,
+      "group_split_non_empty": false
+    }
+  }
+}

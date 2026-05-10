@@ -1,0 +1,26 @@
+[
+  {
+    "id": "87d6541ee9",
+    "file_kind": "ksr",
+    "source_path": "test_output\\service\\test_can_select_specific_candidate_for_match_6ab54ce0\\ksr.xlsx",
+    "original_name": "ksr.xlsx",
+    "imported_count": 2,
+    "created_at": "2026-04-20T19:00:52+00:00"
+  },
+  {
+    "id": "a214f8c0f4",
+    "file_kind": "estimate",
+    "source_path": "test_output\\service\\test_can_select_specific_candidate_for_match_6ab54ce0\\estimate.csv",
+    "original_name": "estimate.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-20T19:00:52+00:00"
+  },
+  {
+    "id": "869dd86c15",
+    "file_kind": "purchase",
+    "source_path": "test_output\\service\\test_can_select_specific_candidate_for_match_6ab54ce0\\purchase.csv",
+    "original_name": "purchase.csv",
+    "imported_count": 2,
+    "created_at": "2026-04-20T19:00:52+00:00"
+  }
+]

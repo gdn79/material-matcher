@@ -1,0 +1,40 @@
+{
+  "row_count": 14484,
+  "roles": {
+    "estimate": {
+      "files": 1,
+      "rows": 907,
+      "kept_rows": 796
+    },
+    "actual": {
+      "files": 1,
+      "rows": 707,
+      "kept_rows": 694
+    },
+    "catalog": {
+      "files": 1,
+      "rows": 13179,
+      "kept_rows": 12732
+    },
+    "public_estimate": {
+      "files": 4,
+      "rows": 871,
+      "kept_rows": 262
+    }
+  },
+  "files": [
+    "C:\\Users\\Дмитрий\\Downloads\\Файл1Ф.xlsx",
+    "C:\\Users\\Дмитрий\\Downloads\\Файл2С.xlsx",
+    "C:\\Users\\Дмитрий\\Downloads\\Фактическая номенклатура.xlsx",
+    "examples\\public_estimates\\csmeta-ohrannoe-televidenie-stadion.xlsx",
+    "examples\\public_estimates\\smetnoedelo-otdelochnye-raboty.xlsx",
+    "examples\\public_estimates\\stroyexpert-domofon.xlsx"
+  ],
+  "skipped_files": [
+    {
+      "role": "public_estimate",
+      "path": "examples\\public_estimates\\csmeta-blagoustroystvo-apk.xls",
+      "reason": "Legacy .xls import failed for csmeta-blagoustroystvo-apk.xls. Excel COM conversion error: К сожалению, нам не удалось найти файл examples\\public_estimates\\csmeta-blagoustroystvo-apk.xls. Возможно, он был перем\r\nещен, переименован или удален?\r\nAt line:9 char:5\r\n+     $workbook = $excel.Workbooks.Open($source)\r\n+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (:) [], COMException\r\n    + FullyQualifiedErrorId : System.Runtime.InteropServices.COMException"
+    }
+  ]
+}

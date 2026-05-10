@@ -483,13 +483,18 @@ class AppStorage:
         return results
 
     def counts(self) -> dict[str, object]:
+        meta = self._read_json(self.meta_path, {})
+        ksr_count = int(meta.get("ksr_count", 0))
+        if ksr_count == 0 and self._ksr_cache is not None:
+            ksr_count = len(self._ksr_cache)
+        purchase_count = int(meta.get("purchase_count", 0))
         return {
             "workspace_id": self.workspace_id,
-            "ksr_count": len(self._read_json(self.ksr_path, [])),
-            "purchase_count": len(self._read_json(self.purchase_path, [])),
+            "ksr_count": ksr_count,
+            "purchase_count": purchase_count,
             "match_count": len(self._read_json(self.match_path, [])),
-            "ksr_path": self.get_meta("ksr_path"),
-            "purchase_path": self.get_meta("purchase_path"),
+            "ksr_path": meta.get("ksr_path"),
+            "purchase_path": meta.get("purchase_path"),
             "library_count": len(self._read_json(self.library_path, [])),
         }
 
@@ -512,7 +517,22 @@ class AppStorage:
     def _write_json(self, path: Path, payload) -> None:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(path)
+        try:
+            tmp.replace(path)
+        except PermissionError:
+            # Windows: target may be momentarily open by another thread
+            try:
+                if path.exists():
+                    path.unlink()
+                tmp.rename(path)
+            except PermissionError:
+                # fallback: write directly (non-atomic)
+                path.write_text(
+                    json.dumps(payload, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+                if tmp.exists():
+                    tmp.unlink()
 
     def _invalidate_ksr_cache(self) -> None:
         self._ksr_cache = None

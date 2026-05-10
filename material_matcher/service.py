@@ -4,6 +4,7 @@ import csv
 import json
 import math
 import os
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -19,6 +20,22 @@ from .storage import AppStorage, WorkspaceRegistry
 
 
 DEFAULT_KSR_PATH = Path(os.environ.get("KSR_PATH", r"C:\Users\Дмитрий\Downloads\Классификатор 13022026.xlsx"))
+
+_match_lock = threading.Lock()
+_matching_progress: dict[str, dict[str, object]] = {}
+
+
+def _run_matching_background(workspace_id: str, top_n: int) -> None:
+    """Run matching in a background thread, updating _matching_progress."""
+    try:
+        svc = MatchingService.for_workspace(workspace_id)
+        with _match_lock:
+            svc._run_matching_locked(top_n)
+    except Exception as exc:
+        _matching_progress.setdefault(workspace_id, {})["done"] = True
+        _matching_progress[workspace_id]["error"] = str(exc)
+        import traceback
+        traceback.print_exc()
 
 
 class ConfirmationRequiredError(Exception):
@@ -70,19 +87,58 @@ class MatchingService:
         return self.import_purchase_from_path(path, sheet_name=sheet_name)
 
     def run_matching(self, top_n: int = 5) -> dict[str, object]:
+        ws_id = self.workspace_id
+        if _matching_progress.get(ws_id, {}).get("done") is False:
+            return {"started": False, "error": "Сопоставление уже выполняется"}
+        _matching_progress[ws_id] = {"done": False, "error": None, "processed": 0, "total": 0}
+        t = threading.Thread(target=_run_matching_background, args=(ws_id, top_n), daemon=True)
+        t.start()
+        return {"started": True}
+
+    def run_matching_sync(self, top_n: int = 5) -> dict[str, object]:
+        """Synchronous matching — used by tests and CLI."""
+        with _match_lock:
+            return self._run_matching_locked(top_n)
+
+    def _run_matching_locked(self, top_n: int = 5) -> dict[str, object]:
         self.storage.clear_matches()
-        ksr_rows = self.storage._read_json(self.storage.ksr_path, [])
+
+        ksr_path = self.storage.ksr_path
+        purchase_path = self.storage.purchase_path
+        ksr_rows = self.storage._read_json(ksr_path, [])
         purchase_rows = self.storage.fetch_purchase_rows()
+
+        if not ksr_rows:
+            exists = ksr_path.exists()
+            size = ksr_path.stat().st_size if exists else 0
+            return {
+                "processed": 0,
+                "error": f"Нет данных КСР (файл: {ksr_path}, exists={exists}, size={size}). Загрузите файл через вкладку «Загрузка материалов».",
+                **self.storage.counts(),
+            }
+        if not purchase_rows:
+            exists = purchase_path.exists()
+            size = purchase_path.stat().st_size if exists else 0
+            return {
+                "processed": 0,
+                "error": f"Нет данных закупок (файл: {purchase_path}, exists={exists}, size={size}). Загрузите файл через вкладку «Загрузка материалов».",
+                **self.storage.counts(),
+            }
+
         purchase_index = {row["id"]: row for row in purchase_rows}
         purchase_material_records = [self._purchase_row_to_material(row) for row in purchase_rows]
         purchase_matcher = MaterialMatcher(purchase_material_records)
         ranker = self._load_workspace_ranker()
 
+        all_matches: list[dict[str, object]] = []
+        next_id = 1
         processed = 0
+        SAVE_INTERVAL = 1000
+        last_save = 0
         for ksr_row in ksr_rows:
             processed += 1
             ksr_item = self._db_ksr_to_model(ksr_row)
-            candidate_rows: list[tuple[int, float, str, list[str], int]] = []
+            candidate_entries: list[dict[str, object]] = []
             selected_purchase_ids: list[int] = []
             score = None
             confidence = None
@@ -98,14 +154,14 @@ class MatchingService:
                 purchase_row = self._find_purchase_row_by_source_id(candidate.purchase.source_id, purchase_rows)
                 if purchase_row is None:
                     continue
-                candidate_rows.append(
-                    (
-                        int(purchase_row["id"]),
-                        candidate.score,
-                        candidate.confidence,
-                        list(candidate.reasons),
-                        rank,
-                    )
+                candidate_entries.append(
+                    {
+                        "purchase_row_id": int(purchase_row["id"]),
+                        "score": candidate.score,
+                        "confidence": candidate.confidence,
+                        "reasons_json": json.dumps(list(candidate.reasons), ensure_ascii=False),
+                        "rank_index": rank,
+                    }
                 )
 
             selected_purchase_ids = self._resolve_selected_purchase_ids(ksr_item.ksr_code, adjusted, purchase_rows)
@@ -121,22 +177,42 @@ class MatchingService:
                     reasons = list(primary.reasons)
                     status = "review"
 
-            match_id = self.storage.create_match_result(
-                ksr_code=ksr_item.ksr_code,
-                selected_purchase_ids=selected_purchase_ids,
-                score=score,
-                confidence=confidence,
-                status=status,
-                review_comment="",
-                reasons=reasons,
+            all_matches.append(
+                {
+                    "id": next_id,
+                    "ksr_code": ksr_item.ksr_code,
+                    "selected_purchase_ids": selected_purchase_ids,
+                    "score": score,
+                    "confidence": confidence,
+                    "status": status,
+                    "review_comment": "",
+                    "reasons_json": json.dumps(reasons, ensure_ascii=False),
+                    "created_at": datetime.now().isoformat(timespec="seconds"),
+                    "candidates": candidate_entries,
+                }
             )
-            self.storage.insert_match_candidates(match_id, candidate_rows)
+            next_id += 1
 
+            if processed - last_save >= SAVE_INTERVAL:
+                self.storage.bulk_save_matches(list(all_matches))
+                last_save = processed
+                _matching_progress[self.workspace_id] = {"done": False, "error": None, "processed": processed, "total": len(ksr_rows), "purchases": len(purchase_rows)}
+
+        self.storage.bulk_save_matches(all_matches)
+        _matching_progress[self.workspace_id] = {"done": True, "error": None, "processed": processed, "total": len(ksr_rows)}
         return {"processed": processed, **self.storage.counts()}
 
     def list_results(self, status: str | None = None, confidence: str | None = None) -> list[dict[str, object]]:
         rows = self.storage.fetch_match_views(status=status, confidence=confidence)
-        return [self._attach_quantity_summary(row) for row in rows]
+        if not rows:
+            return []
+        result: list[dict[str, object]] = []
+        for row in rows:
+            try:
+                result.append({k: row[k] for k in row if k not in ("quantity_guidance", "quantity_summary")})
+            except Exception as exc:
+                print(f"[WARN] Skipping result row {row.get('match_id', '?')}: {exc}")
+        return result
 
     def list_decisions(self) -> list[dict[str, object]]:
         return self.storage.fetch_decision_views()
@@ -703,6 +779,7 @@ class MatchingService:
         counts["ranker_path"] = self.storage.get_meta("ranker_path")
         counts["ranker_trained_at"] = self.storage.get_meta("ranker_trained_at")
         counts["latest_ranker_report"] = self._load_latest_ranker_report()
+        counts["matching_progress"] = _matching_progress.get(self.workspace_id)
         return counts
 
     def _save_upload(self, prefix: str, filename: str, content: bytes) -> Path:

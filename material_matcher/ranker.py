@@ -57,7 +57,7 @@ class BaselineRanker:
 def build_examples(rows: list[dict[str, object]]) -> list[RankerExample]:
     examples: list[RankerExample] = []
     for row in rows:
-        estimate = enrich_record(
+        ksr_item = enrich_record(
             MaterialRecord(
                 source_id=str(row.get("ksr_code", "")),
                 raw_name=str(row.get("ksr_name", "")),
@@ -75,27 +75,27 @@ def build_examples(rows: list[dict[str, object]]) -> list[RankerExample]:
             RankerExample(
                 group_id=str(row.get("group_id", "")),
                 label=int(row.get("label", 0)),
-                features=extract_pair_features(estimate, purchase),
+                features=extract_pair_features(ksr_item, purchase),
                 raw=row,
             )
         )
     return examples
 
 
-def extract_pair_features(estimate: MaterialRecord, purchase: MaterialRecord) -> dict[str, float]:
-    estimate_tokens = set(estimate.tokens)
+def extract_pair_features(query: MaterialRecord, purchase: MaterialRecord) -> dict[str, float]:
+    query_tokens = set(query.tokens)
     purchase_tokens = set(purchase.tokens)
-    common_tokens = estimate_tokens & purchase_tokens
-    token_overlap = (len(common_tokens) / len(estimate_tokens)) if estimate_tokens else 0.0
+    common_tokens = query_tokens & purchase_tokens
+    token_overlap = (len(common_tokens) / len(query_tokens)) if query_tokens else 0.0
 
-    same_category = 1.0 if estimate.category and estimate.category == purchase.category else 0.0
-    same_brand = 1.0 if estimate.brand and purchase.brand and estimate.brand == purchase.brand else 0.0
-    same_gost = 1.0 if estimate.gost and purchase.gost and estimate.gost == purchase.gost else 0.0
-    size_overlap = 1.0 if set(estimate.size_tokens) & set(purchase.size_tokens) else 0.0
-    same_cable_section = 1.0 if estimate.cable_section and purchase.cable_section and estimate.cable_section == purchase.cable_section else 0.0
-    same_unit = 1.0 if estimate.unit and purchase.unit and estimate.unit == purchase.unit else 0.0
-    diameter_score = _distance_score(estimate.diameter_mm, purchase.diameter_mm)
-    thickness_score = _distance_score(estimate.thickness_mm, purchase.thickness_mm)
+    same_category = 1.0 if query.category and query.category == purchase.category else 0.0
+    same_brand = 1.0 if query.brand and purchase.brand and query.brand == purchase.brand else 0.0
+    same_gost = 1.0 if query.gost and purchase.gost and query.gost == purchase.gost else 0.0
+    size_overlap = 1.0 if set(query.size_tokens) & set(purchase.size_tokens) else 0.0
+    same_cable_section = 1.0 if query.cable_section and purchase.cable_section and query.cable_section == purchase.cable_section else 0.0
+    same_unit = 1.0 if query.unit and purchase.unit and query.unit == purchase.unit else 0.0
+    diameter_score = _distance_score(query.diameter_mm, purchase.diameter_mm)
+    thickness_score = _distance_score(query.thickness_mm, purchase.thickness_mm)
 
     return {
         "token_overlap": token_overlap,

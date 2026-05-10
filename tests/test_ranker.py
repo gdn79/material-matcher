@@ -25,10 +25,10 @@ class RankerTests(unittest.TestCase):
         self.case_dir.mkdir(parents=True, exist_ok=True)
 
     def test_extract_pair_features_detects_strong_match(self) -> None:
-        estimate = enrich_record(MaterialRecord(source_id="k1", raw_name="Кабель ВВГнг 3х2,5", unit="м"))
+        ksr_item = enrich_record(MaterialRecord(source_id="k1", raw_name="Кабель ВВГнг 3х2,5", unit="м"))
         purchase = enrich_record(MaterialRecord(source_id="p1", raw_name="Кабель ВВГнг 3х2,5 ГОСТ 31996-2012", unit="м"))
 
-        features = extract_pair_features(estimate, purchase)
+        features = extract_pair_features(ksr_item, purchase)
 
         self.assertGreater(features["token_overlap"], 0.5)
         self.assertEqual(features["same_category"], 1.0)

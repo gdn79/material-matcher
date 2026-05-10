@@ -72,12 +72,16 @@ class MaterialMatcher:
             candidates=tuple(candidates[:top_n]),
         )
 
+    MAX_CANDIDATES = 50
+
     def _candidate_indices(self, query: MaterialRecord) -> set[int]:
         indices: set[int] = set()
+        limit = self.MAX_CANDIDATES
 
         cat = query.category
         if cat and cat in self._category_index:
-            indices.update(self._category_index[cat])
+            cats = self._category_index[cat][:limit]
+            indices.update(cats)
             return indices
 
         seen: set[int] = set()
@@ -86,11 +90,11 @@ class MaterialMatcher:
                 if idx not in seen:
                     seen.add(idx)
                     indices.add(idx)
-                    if len(indices) >= 200:
+                    if len(indices) >= limit:
                         return indices
 
         if not indices:
-            indices.update(range(min(self._total, 200)))
+            indices.update(range(min(self._total, limit)))
 
         return indices
 
@@ -149,21 +153,21 @@ def _score_pair(
         if common:
             reasons.append(f"token overlap: {sorted(common)}")
 
-    # Fuzzy token match for longer tokens
-    fuzzy_common: list[tuple[str, str]] = []
-    for qt in query_tokens:
-        if qt in purchase_tokens or len(qt) < FUZZY_MIN_LEN or qt in STOP_WORDS:
-            continue
-        for pt in purchase_tokens:
-            if len(pt) < FUZZY_MIN_LEN:
-                continue
-            if _edit_distance(qt, pt) <= FUZZY_MAX_EDITS:
-                fuzzy_common.append((qt, pt))
-                break
-    if fuzzy_common:
-        fuzzy_bonus = min(len(fuzzy_common) / max(len(query_tokens), 1), 0.3) * 0.08
-        score += fuzzy_bonus
-        reasons.append(f"fuzzy match: {['~'.join(pair) for pair in fuzzy_common]}")
+    # Fuzzy token match for longer tokens (skipped for performance)
+    # fuzzy_common: list[tuple[str, str]] = []
+    # for qt in query_tokens:
+    #     if qt in purchase_tokens or len(qt) < FUZZY_MIN_LEN or qt in STOP_WORDS:
+    #         continue
+    #     for pt in purchase_tokens:
+    #         if len(pt) < FUZZY_MIN_LEN:
+    #             continue
+    #         if _edit_distance(qt, pt) <= FUZZY_MAX_EDITS:
+    #             fuzzy_common.append((qt, pt))
+    #             break
+    # if fuzzy_common:
+    #     fuzzy_bonus = min(len(fuzzy_common) / max(len(query_tokens), 1), 0.3) * 0.08
+    #     score += fuzzy_bonus
+    #     reasons.append(f"fuzzy match: {['~'.join(pair) for pair in fuzzy_common]}")
 
     # Category
     if query.category and query.category == purchase.category:

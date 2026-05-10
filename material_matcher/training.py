@@ -82,17 +82,17 @@ def export_report_json(report: AlignmentReport, target: str | Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build pre-annotation reports for matcher training.")
-    parser.add_argument("--estimate", required=True, help="Estimate/KSR resource file")
+    parser.add_argument("--ksr", required=True, help="KSR resource file")
     parser.add_argument("--actual", required=True, help="Actual materials file")
     parser.add_argument("--catalog", required=True, help="Reference actual nomenclature catalog")
     parser.add_argument("--out-dir", default="outputs/training")
     parser.add_argument("--top", type=int, default=3)
     args = parser.parse_args()
 
-    estimate_dataset = load_material_records(args.estimate)
+    ksr_dataset = load_material_records(args.ksr)
     actual_dataset = load_material_records(args.actual)
     catalog_dataset = load_material_records(args.catalog)
-    estimate_records = keep_material_like_records(estimate_dataset.records)
+    ksr_records = keep_material_like_records(ksr_dataset.records)
     actual_records = keep_material_like_records(actual_dataset.records)
     catalog_records = keep_material_like_records(catalog_dataset.records)
 
@@ -103,21 +103,21 @@ def main() -> None:
         candidate_records=catalog_records,
         top_n=args.top,
     )
-    estimate_alignment = build_alignment_report(
-        report_name="estimate_to_actual",
-        source_records=estimate_records,
+    ksr_alignment = build_alignment_report(
+        report_name="ksr_to_actual",
+        source_records=ksr_records,
         candidate_records=actual_records,
         top_n=args.top,
     )
 
     export_report_csv(catalog_alignment, out_dir / "actual_to_catalog.csv")
     export_report_json(catalog_alignment, out_dir / "actual_to_catalog.json")
-    export_report_csv(estimate_alignment, out_dir / "estimate_to_actual.csv")
-    export_report_json(estimate_alignment, out_dir / "estimate_to_actual.json")
+    export_report_csv(ksr_alignment, out_dir / "ksr_to_actual.csv")
+    export_report_json(ksr_alignment, out_dir / "ksr_to_actual.json")
 
     summary = {
-        "estimate_rows": len(estimate_dataset.records),
-        "estimate_material_rows": len(estimate_records),
+        "ksr_rows": len(ksr_dataset.records),
+        "ksr_material_rows": len(ksr_records),
         "actual_rows": len(actual_dataset.records),
         "actual_material_rows": len(actual_records),
         "catalog_rows": len(catalog_dataset.records),

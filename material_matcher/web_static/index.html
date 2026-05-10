@@ -182,10 +182,10 @@
               <thead>
                 <tr>
                   <th>КСР</th>
-                  <th>Факт</th>
                   <th>Score</th>
-                  <th>Status</th>
-                  <th>Кандидаты</th>
+                  <th>Confidence</th>
+                  <th>Статус</th>
+                  <th>Кандидатов</th>
                   <th></th>
                 </tr>
               </thead>
@@ -330,6 +330,40 @@
         </div>
       </section>
     </main>
-    <script src="/static/app.js?v=15"></script>
+    <div id="loading-overlay" hidden>
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Сопоставление… обработано <span id="loading-progress">0</span> из <span id="loading-total">0</span></div>
+    </div>
+    <script src="/static/app.js?v=28"></script>
+    <script>
+    // inline loader — подстраховка если app.js не обновился
+    (function(){
+      var tbody = document.getElementById("results-body");
+      if (!tbody) return;
+      var ws = JSON.parse(localStorage.getItem("ksr_workspace_session") || "null");
+      if (!ws) return;
+      var x = new XMLHttpRequest();
+      x.open("GET", "/api/match/results");
+      x.setRequestHeader("X-Workspace-Id", ws.workspace_id);
+      x.timeout = 60000;
+      x.onload = function() {
+        if (x.status !== 200) return;
+        try { var rows = JSON.parse(x.responseText); } catch(e) { return; }
+        if (!Array.isArray(rows) || !rows.length) return;
+        // only populate if tbody is still empty (app.js hasn't loaded results)
+        if (tbody.children.length > 1) return;
+        tbody.innerHTML = rows.map(function(r) {
+          var k = r.ksr_item;
+          return "<tr><td>" + (k ? k.ksr_code : "-") + "</td>"
+            + "<td>" + (r.score != null ? r.score : "-") + "</td>"
+            + "<td>" + (r.confidence || "") + "</td>"
+            + "<td>" + (r.status || "") + "</td>"
+            + "<td>" + ((r.purchase_candidates || []).length) + "</td>"
+            + "<td><button type='button' onclick='openDetail(" + (r.match_id || 0) + ")'>Открыть</button></td></tr>";
+        }).join("");
+      };
+      x.send();
+    })();
+    </script>
   </body>
 </html>

@@ -4,3 +4,5 @@ test_output/
 data/app_state/
 *.db
 *.db-journal
+DATAIN/
+check_data.py

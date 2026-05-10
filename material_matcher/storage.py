@@ -5,9 +5,15 @@ import json
 import os
 import re
 import shutil
+import threading
 import uuid
 from pathlib import Path
 from typing import Iterable
+
+
+# shared KSR cache across all AppStorage instances (avoids re-parsing 81K items per request)
+_ksr_cache_lock = threading.Lock()
+_ksr_cache_data: dict[str, tuple[list[dict[str, object]], dict[str, dict[str, object]], dict[str, list[int]]]] = {}
 
 from .models import KsrItem, MatchDecision, PurchaseRecord
 from .normalization import tokenize
@@ -168,6 +174,8 @@ class AppStorage:
 
     def replace_ksr_items(self, items: Iterable[KsrItem], source_path: str) -> int:
         payload = [self._ksr_to_dict(item) for item in items]
+        if not payload and self._read_json(self.ksr_path, []):
+            return 0
         self._write_json(self.ksr_path, payload)
         self._invalidate_ksr_cache()
         self.clear_matches()
@@ -353,6 +361,9 @@ class AppStorage:
                 break
         self._write_json(self.match_path, matches)
 
+    def bulk_save_matches(self, matches: list[dict[str, object]]) -> None:
+        self._write_json(self.match_path, matches)
+
     def update_match_status(self, match_id: int, status: str, comment: str) -> None:
         matches = self._read_json(self.match_path, [])
         for row in matches:
@@ -398,68 +409,77 @@ class AppStorage:
     def fetch_match_views(self, status: str | None = None, confidence: str | None = None) -> list[dict[str, object]]:
         matches = self._read_json(self.match_path, [])
         purchases = {row["id"]: row for row in self.fetch_purchase_rows()}
-        self._load_ksr_cache()
+        try:
+            self._load_ksr_cache()
+        except Exception as exc:
+            self._ksr_cache = self._ksr_cache or []
+            self._ksr_by_code = {}
+            print(f"[WARN] KSR cache failed: {exc}")
 
         results: list[dict[str, object]] = []
         for row in matches:
-            if status and row["status"] != status:
-                continue
-            if confidence and row["confidence"] != confidence:
-                continue
-            ksr = self._ksr_by_code.get(row["ksr_code"]) if row["ksr_code"] else None
-            selected_purchase_ids = list(row.get("selected_purchase_ids", []))
-            if not selected_purchase_ids and row.get("selected_purchase_id"):
-                selected_purchase_ids = [row["selected_purchase_id"]]
-            selected_purchases = [purchases[item_id] for item_id in selected_purchase_ids if item_id in purchases]
-            selected_purchase = selected_purchases[0] if selected_purchases else None
-            results.append(
-                {
-                    "match_id": row["id"],
-                    "score": row["score"],
-                    "confidence": row["confidence"],
-                    "status": row["status"],
-                    "review_comment": row["review_comment"],
-                    "reasons": json.loads(row["reasons_json"]),
-                    "ksr_item": ksr,
-                    "selected_candidates": tuple(
-                        {
-                            "purchase_id": item["id"],
-                            "source_id": item["source_id"],
-                            "raw_name": item["raw_name"],
-                            "unit": item["unit"],
-                            "quantity": item.get("quantity"),
-                            "price": item.get("price"),
-                        }
-                        for item in selected_purchases
-                    ),
-                    "selected_candidate": None
-                    if not selected_purchase
-                    else {
-                        "purchase_id": selected_purchase["id"],
-                        "source_id": selected_purchase["source_id"],
-                        "raw_name": selected_purchase["raw_name"],
-                        "unit": selected_purchase["unit"],
-                        "quantity": selected_purchase.get("quantity"),
-                        "price": selected_purchase.get("price"),
-                    },
-                    "purchase_candidates": [
-                        {
-                            "purchase_id": purchases[item["purchase_row_id"]]["id"],
-                            "source_id": purchases[item["purchase_row_id"]]["source_id"],
-                            "raw_name": purchases[item["purchase_row_id"]]["raw_name"],
-                            "unit": purchases[item["purchase_row_id"]]["unit"],
-                            "quantity": purchases[item["purchase_row_id"]].get("quantity"),
-                            "price": purchases[item["purchase_row_id"]].get("price"),
-                            "signature": purchases[item["purchase_row_id"]]["signature"],
-                            "score": item["score"],
-                            "confidence": item["confidence"],
-                            "reasons": json.loads(item["reasons_json"]),
-                        }
-                        for item in sorted(row.get("candidates", []), key=lambda entry: entry["rank_index"])
-                        if item["purchase_row_id"] in purchases
-                    ],
-                }
-            )
+            try:
+                if status and row.get("status") != status:
+                    continue
+                if confidence and row.get("confidence") != confidence:
+                    continue
+                ksr = self._ksr_by_code.get(row.get("ksr_code", "")) if row.get("ksr_code") else None
+                selected_purchase_ids = list(row.get("selected_purchase_ids", []))
+                if not selected_purchase_ids and row.get("selected_purchase_id"):
+                    selected_purchase_ids = [row["selected_purchase_id"]]
+                selected_purchases = [purchases[item_id] for item_id in selected_purchase_ids if item_id in purchases]
+                selected_purchase = selected_purchases[0] if selected_purchases else None
+                results.append(
+                    {
+                        "match_id": row.get("id"),
+                        "score": row.get("score"),
+                        "confidence": row.get("confidence"),
+                        "status": row.get("status", "review"),
+                        "review_comment": row.get("review_comment", ""),
+                        "reasons": json.loads(row.get("reasons_json", "[]")),
+                        "ksr_item": ksr,
+                        "selected_candidates": tuple(
+                            {
+                                "purchase_id": item["id"],
+                                "source_id": item["source_id"],
+                                "raw_name": item["raw_name"],
+                                "unit": item["unit"],
+                                "quantity": item.get("quantity"),
+                                "price": item.get("price"),
+                            }
+                            for item in selected_purchases
+                        ),
+                        "selected_candidate": None
+                        if not selected_purchase
+                        else {
+                            "purchase_id": selected_purchase["id"],
+                            "source_id": selected_purchase["source_id"],
+                            "raw_name": selected_purchase["raw_name"],
+                            "unit": selected_purchase["unit"],
+                            "quantity": selected_purchase.get("quantity"),
+                            "price": selected_purchase.get("price"),
+                        },
+                        "purchase_candidates": [
+                            {
+                                "purchase_id": purchases[item["purchase_row_id"]]["id"],
+                                "source_id": purchases[item["purchase_row_id"]]["source_id"],
+                                "raw_name": purchases[item["purchase_row_id"]]["raw_name"],
+                                "unit": purchases[item["purchase_row_id"]]["unit"],
+                                "quantity": purchases[item["purchase_row_id"]].get("quantity"),
+                                "price": purchases[item["purchase_row_id"]].get("price"),
+                                "signature": purchases[item["purchase_row_id"]].get("signature", ""),
+                                "score": item["score"],
+                                "confidence": item["confidence"],
+                                "reasons": json.loads(item.get("reasons_json", "[]")),
+                            }
+                            for item in sorted(row.get("candidates", []), key=lambda entry: entry.get("rank_index", 0))
+                            if item.get("purchase_row_id") in purchases
+                        ],
+                    }
+                )
+            except Exception as exc:
+                print(f"[WARN] Skipping match row {row.get('id', '?')}: {exc}")
+        print(f"[DEBUG] fetch_match_views: {len(matches)} rows read, {len(results)} returned")
         return results
 
     def counts(self) -> dict[str, object]:
@@ -476,26 +496,50 @@ class AppStorage:
     def _read_json(self, path: Path, default):
         if not path.exists():
             return default
-        return json.loads(path.read_text(encoding="utf-8"))
+        content = path.read_text(encoding="utf-8")
+        if not content.strip():
+            return default
+        try:
+            return json.loads(content)
+        except json.JSONDecodeError as exc:
+            size = path.stat().st_size
+            raise json.JSONDecodeError(
+                f"{exc.msg} in {path.name} (size={size}): {exc.doc[:200]}",
+                exc.doc,
+                exc.pos,
+            ) from exc
 
     def _write_json(self, path: Path, payload) -> None:
-        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(path)
 
     def _invalidate_ksr_cache(self) -> None:
         self._ksr_cache = None
         self._ksr_by_code = {}
         self._ksr_token_index = {}
+        with _ksr_cache_lock:
+            _ksr_cache_data.pop(str(self.ksr_path), None)
 
     def _load_ksr_cache(self) -> None:
         if self._ksr_cache is not None:
             return
+        cache_key = str(self.ksr_path)
+        with _ksr_cache_lock:
+            cached = _ksr_cache_data.get(cache_key)
+            if cached is not None:
+                self._ksr_cache, self._ksr_by_code, self._ksr_token_index = cached  # type: ignore[assignment]
+                return
         self._ksr_cache = self._read_json(self.ksr_path, [])
         self._ksr_by_code = {row["ksr_code"]: row for row in self._ksr_cache}
         token_index: dict[str, list[int]] = {}
         for index, row in enumerate(self._ksr_cache):
-            for token in set(tokenize(row["name_normalized"])):
+            name = row.get("name_normalized") or ""
+            for token in set(tokenize(name)):
                 token_index.setdefault(token, []).append(index)
         self._ksr_token_index = token_index
+        with _ksr_cache_lock:
+            _ksr_cache_data[cache_key] = (self._ksr_cache, self._ksr_by_code, self._ksr_token_index)
 
     def _ksr_to_dict(self, item: KsrItem) -> dict[str, object]:
         return {

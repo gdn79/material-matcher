@@ -61,7 +61,7 @@ class KsrServiceTests(unittest.TestCase):
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
 
-        result = self.service.run_matching(top_n=3)
+        result = self.service.run_matching_sync(top_n=3)
         self.assertEqual(result["processed"], 2)
 
         rows = self.service.list_results()
@@ -74,13 +74,13 @@ class KsrServiceTests(unittest.TestCase):
     def test_confirmed_decision_boosts_future_match(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         rows = self.service.list_results()
         second = rows[1]
         self.service.update_match_status(second["match_id"], "confirmed", "Проверено")
 
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
         rerun_rows = self.service.list_results()
         self.assertEqual(rerun_rows[1]["purchase_candidates"][0]["source_id"], "p-2")
         self.assertEqual(rerun_rows[1]["purchase_candidates"][0]["score"], 1.0)
@@ -88,7 +88,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_list_decisions_returns_reference_rows(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         self.service.update_match_status(row["match_id"], "confirmed", "Проверено")
@@ -101,7 +101,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_training_queue_returns_review_rows(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         queue = self.service.list_training_queue()
 
@@ -112,7 +112,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_export_training_dataset_writes_files(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         self.service.update_match_status(row["match_id"], "confirmed", "Проверено")
@@ -132,7 +132,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_can_select_specific_candidate_for_match(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         second_row = self.service.list_results()[1]
         candidate = second_row["purchase_candidates"][0]
@@ -146,7 +146,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_export_training_dataset_increments_version(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         self.service.update_match_status(row["match_id"], "confirmed", "Проверено")
@@ -160,7 +160,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_training_queue_supports_search_and_confidence_filter(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         by_search = self.service.list_training_queue(search="Шпаклевка")
         by_confidence = self.service.list_training_queue(confidence="high")
@@ -172,7 +172,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_training_queue_search_matches_secondary_selected_purchase(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         extra_candidate = next(item for item in row["purchase_candidates"] if item["source_id"] == "p-3")
@@ -186,7 +186,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_training_metrics_counts_statuses(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         rows = self.service.list_results()
         self.service.update_match_status(rows[0]["match_id"], "confirmed", "ok")
@@ -207,7 +207,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_can_store_multiple_selected_purchase_rows_for_one_match(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         candidate_ids = [item["purchase_id"] for item in row["purchase_candidates"][:2]]
@@ -221,7 +221,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_confirmed_many_to_one_export_marks_multiple_positive_rows(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         candidate_ids = [item["purchase_id"] for item in row["purchase_candidates"][:2]]
@@ -238,7 +238,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_can_delete_and_replace_decision(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         row = self.service.list_results()[0]
         self.service.update_match_status(row["match_id"], "confirmed", "ok")
@@ -284,7 +284,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_can_train_ranker_and_use_it_in_rerank(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         first = self.service.list_results()[0]
         second = self.service.list_results()[1]
@@ -293,7 +293,7 @@ class KsrServiceTests(unittest.TestCase):
         self.service.export_training_dataset()
 
         trained = self.service.train_ranker()
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
         rerun = self.service.list_results()[0]
         state = self.service.state()
 
@@ -306,7 +306,7 @@ class KsrServiceTests(unittest.TestCase):
     def test_export_training_dataset_marks_train_test_split(self) -> None:
         self.service.import_ksr_from_path(self.ksr_path)
         self.service.import_purchase_from_path(self.purchase_path)
-        self.service.run_matching(top_n=3)
+        self.service.run_matching_sync(top_n=3)
 
         rows = self.service.list_results()
         self.service.update_match_status(rows[0]["match_id"], "confirmed", "ok")

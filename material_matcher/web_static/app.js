@@ -480,33 +480,26 @@ async function loadResults() {
   const query = new URLSearchParams();
   if (status) query.set("status", status);
   if (confidence) query.set("confidence", confidence);
-  const results = await request(`/api/match/results?${query.toString()}`);
+  let results;
+  try { results = await request("/api/match/results?" + query.toString()); }
+  catch (e) { showFlash("loadResults error: " + e.message, true); return; }
   currentResults = results;
-  resultsBody.innerHTML = results.length
-    ? results
-        .map((item) => {
-          const selectedCandidates = item.selected_candidates || [];
-          const selectedHtml = selectedCandidates.length
-            ? `<strong>${selectedCandidates.map((candidate) => candidate.raw_name).join(" + ")}</strong><div class="muted">${selectedCandidates.map((candidate) => `${candidate.quantity ?? "—"} ${candidate.unit || ""}`).join(", ")}</div><div class="muted">${formatCoverageDetail(item.quantity_summary)}</div>${renderQuantityWarning(item.quantity_summary)}`
-            : "Нет кандидата";
-          const scoreClass = item.confidence ? `score-${item.confidence}` : "";
-          return `
-            <tr>
-              <td>${item.ksr_item ? `<strong>${item.ksr_item.ksr_code}</strong><div class="muted">${item.ksr_item.name_raw}</div>` : "Не найдено"}</td>
-              <td>${selectedHtml}</td>
-              <td class="${scoreClass}">${item.score ?? "—"}<div class="muted">${item.confidence ?? ""}</div></td>
-              <td><span class="pill ${item.status}">${item.status}</span></td>
-              <td>${item.purchase_candidates.length}</td>
-              <td><button type="button" data-open-id="${item.match_id}">Открыть</button></td>
-            </tr>
-          `;
-        })
-        .join("")
-    : `<tr><td colspan="6" class="muted">Результатов пока нет. Загрузите файлы и запустите сопоставление.</td></tr>`;
-
-  document.querySelectorAll("[data-open-id]").forEach((button) => {
-    button.addEventListener("click", () => openDetail(Number(button.dataset.openId)));
-  });
+  if (results.length) {
+    resultsBody.innerHTML = results.map(function(r) {
+      var k = r.ksr_item;
+      return "<tr><td>" + (k ? k.ksr_code : "—") + "</td>"
+        + "<td>" + (r.score != null ? r.score : "—") + "</td>"
+        + "<td>" + (r.confidence || "") + "</td>"
+        + "<td>" + (r.status || "") + "</td>"
+        + "<td>" + (r.purchase_candidates || []).length + "</td>"
+        + "<td><button type=\"button\" data-open-id=\"" + (r.match_id || "") + "\">Открыть</button></td></tr>";
+    }).join("");
+    [].slice.call(document.querySelectorAll("[data-open-id]")).forEach(function(b) {
+      b.addEventListener("click", function() { openDetail(Number(b.dataset.openId)); });
+    });
+  } else {
+    resultsBody.innerHTML = "<tr><td colspan=\"6\" class=\"muted\">Результатов пока нет.</td></tr>";
+  }
 }
 
 async function loadTrainingQueue() {
@@ -1045,6 +1038,12 @@ document.getElementById("purchase-form").addEventListener("submit", async (event
   }
 });
 
+const loadingOverlay = document.getElementById("loading-overlay");
+const loadingProgress = document.getElementById("loading-progress");
+const loadingTotal = document.getElementById("loading-total");
+
+// ... existing code ...
+
 document.getElementById("run-match").addEventListener("click", async () => {
   clearFlash();
   try {
@@ -1053,9 +1052,28 @@ document.getElementById("run-match").addEventListener("click", async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ top_n: 5 }),
     });
-    await refreshWorkspace();
-    activateTab("matching-tab");
-    showFlash(`Сопоставление выполнено. Обработано строк: ${result.processed}.`);
+    if (result.error) { showFlash(result.error, true); return; }
+    if (!result.started) { showFlash("Сопоставление уже запущено", true); return; }
+    loadingOverlay.hidden = false;
+    loadingProgress.textContent = "0";
+    loadingTotal.textContent = "0";
+    // poll progress
+    var poll = setInterval(async function() {
+      try {
+        var s = await request("/api/state");
+        var p = s.matching_progress;
+        if (!p) return;
+        if (p.total) { loadingProgress.textContent = p.processed; loadingTotal.textContent = p.total; }
+        if (p.done) {
+          clearInterval(poll);
+          loadingOverlay.hidden = true;
+          if (p.error) { showFlash("Ошибка сопоставления: " + p.error, true); return; }
+          await refreshWorkspace();
+          activateTab("matching-tab");
+          showFlash("Сопоставление выполнено. Обработано строк: " + (p.processed || "?") + ".");
+        }
+      } catch(e) { /* ignore polling errors */ }
+    }, 3000);
   } catch (error) {
     showFlash(error.message, true);
   }

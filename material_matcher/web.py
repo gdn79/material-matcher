@@ -69,6 +69,9 @@ class AppHandler(BaseHTTPRequestHandler):
         except ApiError as exc:
             self._json_response({"error": exc.message}, exc.status)
         except Exception as exc:  # noqa: BLE001
+            import traceback
+            tb = traceback.format_exc()
+            print(f"[ERROR] {self.command} {self.path}:\n{tb}")
             self._json_response({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_POST(self) -> None:  # noqa: N802
@@ -180,13 +183,18 @@ class AppHandler(BaseHTTPRequestHandler):
         except ApiError as exc:
             self._json_response({"error": exc.message}, exc.status)
         except Exception as exc:  # noqa: BLE001
+            import traceback
+            tb = traceback.format_exc()
+            print(f"[ERROR] {self.command} {self.path}:\n{tb}")
             self._json_response({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_DELETE(self) -> None:  # noqa: N802
         return self.do_POST()
 
     def log_message(self, format: str, *args) -> None:  # noqa: A003
-        return
+        first = str(args[0]) if args else ""
+        if any(kw in first for kw in ("/api/import", "/api/match/run", "/api/state", "/api/workspaces", "POST /api/session")):
+            super().log_message(format, *args)
 
     def _service(self) -> MatchingService:
         workspace_id = self.headers.get("X-Workspace-Id", "").strip()

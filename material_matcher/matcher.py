@@ -12,6 +12,7 @@ from .normalization import STOP_WORDS
 FUZZY_MIN_LEN = 5
 FUZZY_MAX_EDITS = 1
 NUMERIC_CLOSE_RATIO = 0.2
+MIN_SCORE = 0.15
 
 
 class MaterialMatcher:
@@ -54,7 +55,7 @@ class MaterialMatcher:
             score, score_reasons = _score_pair(
                 query_record, purchase, self._idf, self._max_idf
             )
-            if score <= 0.0:
+            if score < MIN_SCORE:
                 continue
             confidence = _confidence_label(score)
             candidates.append(

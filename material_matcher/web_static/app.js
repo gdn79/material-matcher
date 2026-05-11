@@ -1038,6 +1038,25 @@ document.getElementById("purchase-form").addEventListener("submit", async (event
   }
 });
 
+// sync file input ↔ path text for both upload forms
+["ksr-form", "purchase-form"].forEach(function(formId) {
+  var form = document.getElementById(formId);
+  var fileInput = form.querySelector('input[type="file"]');
+  var pathInput = form.querySelector('input[name="path"]');
+  if (fileInput && pathInput) {
+    fileInput.addEventListener("change", function() {
+      if (this.files.length > 0) {
+        pathInput.value = this.files[0].name;
+      }
+    });
+    pathInput.addEventListener("input", function() {
+      if (this.value.trim()) {
+        fileInput.value = "";
+      }
+    });
+  }
+});
+
 const loadingOverlay = document.getElementById("loading-overlay");
 const loadingProgress = document.getElementById("loading-progress");
 const loadingTotal = document.getElementById("loading-total");

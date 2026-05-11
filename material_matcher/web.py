@@ -11,10 +11,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .service import ConfirmationRequiredError, MatchingService
+from .service import ConfirmationRequiredError, MatchingService, clear_matching_progress
 
 
 STATIC_DIR = Path(__file__).resolve().parent / "web_static"
+MAX_UPLOAD_SIZE = 500 * 1024 * 1024  # 500 MB
 
 
 class AppHandler(BaseHTTPRequestHandler):
@@ -30,9 +31,17 @@ class AppHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/state":
                 return self._json_response(self._service().state())
             if parsed.path == "/api/decisions":
-                return self._json_response(self._service().list_decisions())
+                q = parse_qs(parsed.query)
+                return self._json_response(
+                    self._service().list_decisions(
+                        offset=int(_first(q.get("offset")) or "0"),
+                        limit=int(_first(q.get("limit")) or "0"),
+                    )
+                )
             if parsed.path == "/api/purchases":
                 return self._json_response(self._service().list_purchase_rows())
+            if parsed.path == "/api/corpus/stats":
+                return self._json_response(self._service().build_unified_corpus())
             if parsed.path == "/api/decisions/suggestions":
                 query = parse_qs(parsed.query)
                 ksr_code = _first(query.get("ksr_code")) or ""
@@ -44,6 +53,7 @@ class AppHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/training/queue":
                 query = parse_qs(parsed.query)
                 limit = int(_first(query.get("limit")) or "200")
+                offset = int(_first(query.get("offset")) or "0")
                 status = _first(query.get("status")) or "review"
                 confidence = _first(query.get("confidence"))
                 search = _first(query.get("search"))
@@ -53,6 +63,7 @@ class AppHandler(BaseHTTPRequestHandler):
                         confidence=confidence,
                         search=search,
                         limit=limit,
+                        offset=offset,
                     )
                 )
             if parsed.path == "/api/match/results":
@@ -61,8 +72,22 @@ class AppHandler(BaseHTTPRequestHandler):
                     self._service().list_results(
                         status=_first(query.get("status")),
                         confidence=_first(query.get("confidence")),
+                        offset=int(_first(query.get("offset")) or "0"),
+                        limit=int(_first(query.get("limit")) or "0"),
                     )
                 )
+            if parsed.path.startswith("/api/match/") and len(parsed.path.split("/")) == 4:
+                parts = parsed.path.split("/")
+                try:
+                    match_id = int(parts[3])
+                except ValueError:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Not found")
+                    return
+                detail = self._service().get_match_detail(match_id)
+                if detail is None:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Match not found")
+                    return
+                return self._json_response(detail)
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
         except ConfirmationRequiredError as exc:
             self._json_response({"error": str(exc), "code": exc.code, "details": exc.details}, HTTPStatus.CONFLICT)
@@ -94,13 +119,6 @@ class AppHandler(BaseHTTPRequestHandler):
                 if workspace is None:
                     return self._json_response({"error": "Неверный workspace или PIN"}, HTTPStatus.UNAUTHORIZED)
                 return self._json_response(workspace)
-            if parsed.path.startswith("/api/workspaces/"):
-                workspace_id = parsed.path.split("/")[3]
-                deleted = MatchingService.delete_workspace(workspace_id)
-                if not deleted:
-                    return self._json_response({"error": "Workspace not found"}, HTTPStatus.NOT_FOUND)
-                return self._json_response({"deleted": True, "workspace_id": workspace_id})
-
             service = self._service()
             if parsed.path == "/api/import/ksr":
                 payload = self._read_request_payload()
@@ -189,7 +207,21 @@ class AppHandler(BaseHTTPRequestHandler):
             self._json_response({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_DELETE(self) -> None:  # noqa: N802
-        return self.do_POST()
+        try:
+            parsed = urlparse(self.path)
+            if parsed.path.startswith("/api/workspaces/"):
+                workspace_id = parsed.path.split("/")[3]
+                deleted = MatchingService.delete_workspace(workspace_id)
+                if not deleted:
+                    return self._json_response({"error": "Workspace not found"}, HTTPStatus.NOT_FOUND)
+                clear_matching_progress(workspace_id)
+                return self._json_response({"deleted": True, "workspace_id": workspace_id})
+            self.send_error(HTTPStatus.NOT_FOUND, "Not found")
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+            tb = traceback.format_exc()
+            print(f"[ERROR] {self.command} {self.path}:\n{tb}")
+            self._json_response({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def log_message(self, format: str, *args) -> None:  # noqa: A003
         first = str(args[0]) if args else ""
@@ -217,6 +249,8 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._parse_multipart(content_type)
 
             length = int(self.headers.get("Content-Length", "0") or "0")
+            if length > MAX_UPLOAD_SIZE:
+                raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"Payload too large: {length} bytes (max {MAX_UPLOAD_SIZE})")
             raw = self.rfile.read(length) if length else b""
             if not raw:
                 return {}
@@ -228,6 +262,8 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def _parse_multipart(self, content_type: str) -> dict[str, object]:
         length = int(self.headers.get("Content-Length", "0") or "0")
+        if length > MAX_UPLOAD_SIZE:
+            raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"Upload too large: {length} bytes (max {MAX_UPLOAD_SIZE})")
         raw = self.rfile.read(length) if length else b""
 
         msg = email.message_from_bytes(

@@ -8,6 +8,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+from .classifier import classify_ksr_item
+from .corpus import build_corpus, corpus_to_json
 from .extractors import enrich_record
 from .importers import load_table_rows
 from .ksr import DEFAULT_KSR_SHEET, load_ksr_catalog
@@ -19,10 +21,17 @@ from .ranker import build_examples, evaluate_ranker, extract_pair_features, grou
 from .storage import AppStorage, WorkspaceRegistry
 
 
-DEFAULT_KSR_PATH = Path(os.environ.get("KSR_PATH", r"C:\Users\Дмитрий\Downloads\Классификатор 13022026.xlsx"))
+DEFAULT_KSR_PATH_ENV = os.environ.get("KSR_PATH", "")
+DEFAULT_KSR_PATH = Path(DEFAULT_KSR_PATH_ENV) if DEFAULT_KSR_PATH_ENV else None
 
 _match_lock = threading.Lock()
 _matching_progress: dict[str, dict[str, object]] = {}
+_matching_progress_lock = threading.Lock()
+
+
+def clear_matching_progress(workspace_id: str) -> None:
+    with _matching_progress_lock:
+        _matching_progress.pop(workspace_id, None)
 
 
 def _run_matching_background(workspace_id: str, top_n: int) -> None:
@@ -64,7 +73,7 @@ class MatchingService:
         return WorkspaceRegistry().delete_workspace(workspace_id)
 
     def bootstrap(self) -> None:
-        if self.storage.counts()["ksr_count"] == 0 and DEFAULT_KSR_PATH.exists():
+        if self.storage.counts()["ksr_count"] == 0 and DEFAULT_KSR_PATH and DEFAULT_KSR_PATH.exists():
             self.import_ksr_from_path(DEFAULT_KSR_PATH)
 
     def import_ksr_from_path(self, path: str | Path, sheet_name: str = DEFAULT_KSR_SHEET) -> dict[str, object]:
@@ -138,12 +147,14 @@ class MatchingService:
         for ksr_row in ksr_rows:
             processed += 1
             ksr_item = self._db_ksr_to_model(ksr_row)
+            ksr_class = classify_ksr_item(ksr_item)
+
             candidate_entries: list[dict[str, object]] = []
             selected_purchase_ids: list[int] = []
             score = None
             confidence = None
             reasons: list[str] = []
-            status = "review"
+            status = "специфика" if ksr_class == "специфика" else "review"
 
             ksr_material = self._ksr_to_material(ksr_item)
             result = purchase_matcher.match(ksr_material, top_n=top_n)
@@ -181,6 +192,7 @@ class MatchingService:
                 {
                     "id": next_id,
                     "ksr_code": ksr_item.ksr_code,
+                    "ksr_class": ksr_class,
                     "selected_purchase_ids": selected_purchase_ids,
                     "score": score,
                     "confidence": confidence,
@@ -202,10 +214,13 @@ class MatchingService:
         _matching_progress[self.workspace_id] = {"done": True, "error": None, "processed": processed, "total": len(ksr_rows)}
         return {"processed": processed, **self.storage.counts()}
 
-    def list_results(self, status: str | None = None, confidence: str | None = None) -> list[dict[str, object]]:
+    def list_results(self, status: str | None = None, confidence: str | None = None, offset: int = 0, limit: int = 0) -> list[dict[str, object]]:
         rows = self.storage.fetch_match_views(status=status, confidence=confidence)
         if not rows:
             return []
+        if offset > 0 or limit > 0:
+            end = offset + limit if limit > 0 else None
+            rows = rows[offset:end]
         result: list[dict[str, object]] = []
         for row in rows:
             try:
@@ -214,8 +229,36 @@ class MatchingService:
                 print(f"[WARN] Skipping result row {row.get('match_id', '?')}: {exc}")
         return result
 
-    def list_decisions(self) -> list[dict[str, object]]:
-        return self.storage.fetch_decision_views()
+    def get_match_detail(self, match_id: int) -> dict[str, object] | None:
+        rows = self.storage.fetch_match_views()
+        for row in rows:
+            if row.get("match_id") == match_id:
+                return self._attach_quantity_summary(row)
+        return None
+
+    def list_decisions(self, offset: int = 0, limit: int = 0) -> list[dict[str, object]]:
+        rows = self.storage.fetch_decision_views()
+        if offset > 0 or limit > 0:
+            end = offset + limit if limit > 0 else None
+            rows = rows[offset:end]
+        return rows
+
+    def build_unified_corpus(self) -> dict[str, object]:
+        ksr_rows = self.storage._read_json(self.storage.ksr_path, [])[:2000]
+        purchase_rows = [self._purchase_row_to_material(row) for row in self.storage.fetch_purchase_rows()]
+        corpus = build_corpus(ksr_records=ksr_rows, purchase_records=purchase_rows)
+        return {
+            "entry_count": len(corpus.entries),
+            "source_counts": {s: len(indices) for s, indices in corpus.source_index.items()},
+            "category_counts": {c: len(indices) for c, indices in corpus.category_index.items()},
+        }
+
+    def export_corpus(self, target: str | None = None) -> Path:
+        ksr_rows = self.storage._read_json(self.storage.ksr_path, [])
+        purchase_rows = [self._purchase_row_to_material(row) for row in self.storage.fetch_purchase_rows()]
+        corpus = build_corpus(ksr_records=ksr_rows, purchase_records=purchase_rows)
+        export_path = Path(target or self.storage.state_dir / "corpus_export.json")
+        return corpus_to_json(corpus, export_path)
 
     def list_purchase_rows(self) -> list[dict[str, object]]:
         return [
@@ -326,6 +369,7 @@ class MatchingService:
         confidence: str | None = None,
         search: str | None = None,
         limit: int = 200,
+        offset: int = 0,
     ) -> list[dict[str, object]]:
         rows = self.list_results(status=status if status else None, confidence=confidence if confidence else None)
         queue = [row for row in rows if row["ksr_item"] and row["purchase_candidates"]]
@@ -343,7 +387,8 @@ class MatchingService:
                 or (row["selected_candidate"] and needle in normalize_text(row["selected_candidate"]["raw_name"]))
             ]
         queue.sort(key=lambda item: ((item["confidence"] or "zzz"), item["score"] or 0))
-        return queue[:limit]
+        sliced = queue[:limit] if limit else queue
+        return sliced[offset:]
 
     def training_metrics(self) -> dict[str, object]:
         rows = [row for row in self.list_results() if row["ksr_item"] and row["purchase_candidates"]]
@@ -767,7 +812,7 @@ class MatchingService:
 
     def state(self) -> dict[str, object]:
         counts = self.storage.counts()
-        counts["default_ksr_path"] = str(DEFAULT_KSR_PATH)
+        counts["default_ksr_path"] = str(DEFAULT_KSR_PATH) if DEFAULT_KSR_PATH else ""
         counts["workspace"] = self.registry.get(self.workspace_id)
         counts["library"] = self.storage.list_library()
         counts["decision_count"] = len(self.storage.fetch_decision_views())

@@ -7,6 +7,7 @@ from collections import Counter
 from .extractors import enrich_record
 from .models import MatchCandidate, MatchResult, MaterialRecord
 from .normalization import STOP_WORDS
+from .quantities import normalize_unit as _normalize_qunit
 
 
 FUZZY_MIN_LEN = 5
@@ -17,7 +18,8 @@ MIN_SCORE = 0.15
 # Character n-gram settings for morphological matching
 NGRAM_MIN = 2
 NGRAM_MAX = 4
-NGRAM_WEIGHT = 0.15
+NGRAM_WEIGHT = 0.20
+NGRAM_FALLBACK_MIN = 3  # when token retrieval finds fewer than this, use n-grams on full text
 
 
 class MaterialMatcher:
@@ -78,7 +80,7 @@ class MaterialMatcher:
             candidates=tuple(candidates[:top_n]),
         )
 
-    MAX_CANDIDATES = 50
+    MAX_CANDIDATES = 100
 
     def _candidate_indices(self, query: MaterialRecord) -> set[int]:
         indices: set[int] = set()
@@ -100,9 +102,33 @@ class MaterialMatcher:
                         return indices
 
         if not indices:
+            query_ngrams = _char_ngrams([query.normalized_name.replace(" ", "")],
+                                         min_n=NGRAM_MIN, max_n=NGRAM_MAX)
+            if query_ngrams:
+                for idx in range(self._total):
+                    purchase = self.purchases[idx]
+                    purchase_ngrams = _char_ngrams(
+                        [purchase.normalized_name.replace(" ", "")],
+                        min_n=NGRAM_MIN, max_n=NGRAM_MAX)
+                    if query_ngrams & purchase_ngrams:
+                        indices.add(idx)
+                        if len(indices) >= limit:
+                            break
+
+        if not indices:
             indices.update(range(min(self._total, limit)))
 
         return indices
+
+
+_NUMERIC_PREFIX = re.compile(r"^\d+\s+")
+
+def _normalize_match_unit(unit: str | None) -> str | None:
+    if not unit:
+        return None
+    stripped = _NUMERIC_PREFIX.sub("", unit.strip().lower())
+    normalized = _normalize_qunit(stripped)
+    return normalized or stripped or None
 
 
 def _check_blockers(query: MaterialRecord, purchase: MaterialRecord) -> tuple[bool, list[str]]:
@@ -110,9 +136,6 @@ def _check_blockers(query: MaterialRecord, purchase: MaterialRecord) -> tuple[bo
 
     if query.category and purchase.category and query.category != purchase.category:
         return True, [f"category mismatch: {query.category} != {purchase.category}"]
-
-    if query.unit and purchase.unit and query.unit != purchase.unit:
-        reasons.append(f"unit differs: {query.unit} != {purchase.unit}")
 
     if query.category == "cable":
         if query.cable_section and purchase.cable_section and query.cable_section != purchase.cable_section:
@@ -161,7 +184,8 @@ def _score_pair(
             reasons.append(f"token overlap: {sorted(common)}")
 
     # Character n-gram similarity (handles Russian morphology)
-    query_ngrams = _char_ngrams(query_tokens)
+    ngram_source = query_tokens if len(query_tokens) >= NGRAM_FALLBACK_MIN else all_query_tokens
+    query_ngrams = _char_ngrams(ngram_source)
     purchase_ngrams = _char_ngrams(list(purchase_tokens))
     if query_ngrams and purchase_ngrams:
         intersection = query_ngrams & purchase_ngrams
@@ -171,25 +195,33 @@ def _score_pair(
             score += ngram_jaccard * NGRAM_WEIGHT
             reasons.append(f"char ngram: {ngram_jaccard:.3f}")
 
-    # Fuzzy token match for longer tokens (skipped for performance)
-    # fuzzy_common: list[tuple[str, str]] = []
-    # for qt in query_tokens:
-    #     if qt in purchase_tokens or len(qt) < FUZZY_MIN_LEN or qt in STOP_WORDS:
-    #         continue
-    #     for pt in purchase_tokens:
-    #         if len(pt) < FUZZY_MIN_LEN:
-    #             continue
-    #         if _edit_distance(qt, pt) <= FUZZY_MAX_EDITS:
-    #             fuzzy_common.append((qt, pt))
-    #             break
-    # if fuzzy_common:
-    #     fuzzy_bonus = min(len(fuzzy_common) / max(len(query_tokens), 1), 0.3) * 0.08
-    #     score += fuzzy_bonus
-    #     reasons.append(f"fuzzy match: {['~'.join(pair) for pair in fuzzy_common]}")
+    # Fuzzy token match (optimized: group purchase tokens by length)
+    purchase_by_len: dict[int, list[str]] = {}
+    for pt in purchase_tokens:
+        if len(pt) >= FUZZY_MIN_LEN:
+            purchase_by_len.setdefault(len(pt), []).append(pt)
+    fuzzy_common: list[tuple[str, str]] = []
+    for qt in query_tokens:
+        if qt in purchase_tokens or len(qt) < FUZZY_MIN_LEN or qt in STOP_WORDS:
+            continue
+        for delta in range(-FUZZY_MAX_EDITS, FUZZY_MAX_EDITS + 1):
+            candidates = purchase_by_len.get(len(qt) + delta)
+            if not candidates:
+                continue
+            for pt in candidates:
+                if _edit_distance(qt, pt) <= FUZZY_MAX_EDITS:
+                    fuzzy_common.append((qt, pt))
+                    break
+            if fuzzy_common and fuzzy_common[-1][0] == qt:
+                break
+    if fuzzy_common:
+        fuzzy_bonus = min(len(fuzzy_common) / max(len(query_tokens), 1), 0.3) * 0.08
+        score += fuzzy_bonus
+        reasons.append(f"fuzzy match: {['~'.join(pair) for pair in fuzzy_common]}")
 
     # Category
     if query.category and query.category == purchase.category:
-        score += 0.2
+        score += 0.25
         reasons.append(f"same category: {query.category}")
 
     # Brand
@@ -252,10 +284,15 @@ def _score_pair(
                 score += numeric_bonus
                 reasons.append(f"numeric proximity: {close_pairs} close values")
 
-    # Unit
-    if query.unit and purchase.unit and query.unit == purchase.unit:
+    # Unit (normalized)
+    qunit = _normalize_match_unit(query.unit)
+    punit = _normalize_match_unit(purchase.unit)
+    if qunit and punit and qunit == punit:
         score += 0.03
         reasons.append(f"same unit: {query.unit}")
+    elif qunit and punit:
+        score -= 0.03
+        reasons.append(f"unit differs: {query.unit} != {purchase.unit}")
 
     return max(score, 0.0), reasons
 

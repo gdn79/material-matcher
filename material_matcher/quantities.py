@@ -28,11 +28,22 @@ UNIT_ALIASES = {
     "куб.м": "м3",
     "см": "см",
     "мм": "мм",
+    "%": "%",
+    "процент": "%",
+    "пач": "пач",
+    "пачка": "пач",
+    "упак": "упак",
+    "упаковка": "упак",
+    "рул": "рул",
+    "рулон": "рул",
 }
 
 UNIT_GROUPS = {
     "шт": ("count", 1.0),
     "компл": ("count", 1.0),
+    "пач": ("count", 1.0),
+    "упак": ("count", 1.0),
+    "рул": ("count", 1.0),
     "г": ("mass", 1.0),
     "кг": ("mass", 1000.0),
     "т": ("mass", 1_000_000.0),
@@ -43,6 +54,14 @@ UNIT_GROUPS = {
     "м": ("length", 1000.0),
     "м2": ("area", 1.0),
     "м3": ("volume3", 1.0),
+    "%": ("percent", 1.0),
+}
+
+CROSS_GROUP_CONVERSION: dict[str, dict[str, float]] = {
+    "volume": {"volume3": 0.001},
+    "volume3": {"volume": 1000.0},
+    "length": {"area": 0.0},
+    "area": {"volume3": 0.0},
 }
 
 
@@ -101,7 +120,7 @@ def summarize_coverage(estimate_quantity: object, estimate_unit: str | None, pur
             "allocations": [],
         }
 
-    compatible = [item for item in purchases if item.base_value is not None and item.unit_group == estimate.unit_group]
+    compatible = _compatible_purchases(purchases, estimate)
     selected_total_base = sum(item.base_value or 0.0 for item in compatible)
 
     if estimate.base_value is None:
@@ -208,6 +227,31 @@ def summarize_coverage(estimate_quantity: object, estimate_unit: str | None, pur
         "overflow_quantity": overflow_quantity,
         "allocations": allocations,
     }
+
+
+def _compatible_purchases(
+    purchases: list[QuantityValue],
+    estimate: QuantityValue,
+) -> list[QuantityValue]:
+    compatible: list[QuantityValue] = []
+    for item in purchases:
+        if item.base_value is None:
+            continue
+        if item.unit_group == estimate.unit_group:
+            compatible.append(item)
+            continue
+        conversion = CROSS_GROUP_CONVERSION.get(item.unit_group, {}).get(estimate.unit_group)
+        if conversion is not None and conversion > 0.0:
+            converted = QuantityValue(
+                raw=item.raw,
+                value=item.value,
+                unit_raw=item.unit_raw,
+                unit_normalized=estimate.unit_normalized,
+                unit_group=estimate.unit_group,
+                base_value=item.base_value * conversion,
+            )
+            compatible.append(converted)
+    return compatible
 
 
 def _parse_float(raw: str) -> float | None:

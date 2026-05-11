@@ -432,6 +432,7 @@ class AppStorage:
                 results.append(
                     {
                         "match_id": row.get("id"),
+                        "ksr_class": row.get("ksr_class", "общестрой"),
                         "score": row.get("score"),
                         "confidence": row.get("confidence"),
                         "status": row.get("status", "review"),

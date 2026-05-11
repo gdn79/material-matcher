@@ -149,11 +149,13 @@ function formatCoverageDetail(summary) {
   if (!summary) return "";
   const parts = [formatCoverage(summary)];
   parts.push(summary.is_closed ? "Строка закрыта" : "Строка не закрыта");
-  if (summary.remaining_quantity != null && summary.remaining_quantity > 0) {
-    parts.push(`Остаток: ${summary.remaining_quantity} ${summary.estimate_unit || ""}`);
+  const remaining = summary.remaining_quantity;
+  if (remaining != null && !isNaN(remaining) && remaining > 0) {
+    parts.push(`Остаток: ${Number(remaining).toFixed(2)} ${summary.estimate_unit || ""}`);
   }
-  if (summary.overflow_quantity != null && summary.overflow_quantity > 0) {
-    parts.push(`Перелив: ${summary.overflow_quantity} ${summary.estimate_unit || ""}`);
+  const overflow = summary.overflow_quantity;
+  if (overflow != null && !isNaN(overflow) && overflow > 0) {
+    parts.push(`Перелив: ${Number(overflow).toFixed(2)} ${summary.estimate_unit || ""}`);
   }
   return parts.join(" · ");
 }
@@ -681,11 +683,19 @@ function formToPayload(form) {
 
 async function submitImport(form, endpoint, title) {
   clearFlash();
-  const { body, headers } = formToPayload(form);
-  const result = await request(endpoint, { method: "POST", body, headers });
-  await refreshWorkspace();
-  activateTab("overview-tab");
-  showFlash(`${title}: импортировано ${result.imported} строк.`);
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Загрузка..."; }
+  try {
+    const { body, headers } = formToPayload(form);
+    const result = await request(endpoint, { method: "POST", body, headers });
+    await refreshWorkspace();
+    activateTab("overview-tab");
+    showFlash(`${title}: импортировано ${result.imported} строк.`);
+  } catch (error) {
+    showFlash(error.message, true);
+  } finally {
+    if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Загрузить"; }
+  }
 }
 
 async function saveMatchDecision(matchId, status, comment = "", force = false) {

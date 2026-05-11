@@ -52,6 +52,39 @@ class MatcherTests(unittest.TestCase):
         self.assertTrue(result.candidates)
         self.assertEqual(result.candidates[0].purchase.source_id, "lm-12757510")
 
+    def test_unit_normalization_numeric_prefix_stripped(self) -> None:
+        matcher = MaterialMatcher([
+            MaterialRecord(source_id="m1", raw_name="Кабель ВВГнг 3х2,5", unit="м"),
+            MaterialRecord(source_id="m2", raw_name="Кирпич рядовой", unit="шт"),
+        ])
+        q = MaterialRecord(source_id="q1", raw_name="Кабель ВВГнг 3х2,5", unit="1 м")
+        result = matcher.match(q)
+        self.assertTrue(result.candidates)
+        self.assertEqual(result.candidates[0].purchase.source_id, "m1")
+
+    def test_unit_normalization_alias_pog_m(self) -> None:
+        matcher = MaterialMatcher([
+            MaterialRecord(source_id="m1", raw_name="Кабель ВВГнг 3х2,5", unit="м"),
+        ])
+        for alias in ("пог. м", "пог.м", "п.м"):
+            with self.subTest(alias=alias):
+                q = MaterialRecord(source_id="q1", raw_name="Кабель ВВГнг 3х2,5", unit=alias)
+                result = matcher.match(q)
+                self.assertTrue(result.candidates)
+                self.assertEqual(result.candidates[0].purchase.source_id, "m1", f"failed for alias {alias}")
+
+    def test_unit_normalization_different_units_still_blocked(self) -> None:
+        matcher = MaterialMatcher([
+            MaterialRecord(source_id="m1", raw_name="Кабель ВВГнг 3х2,5", unit="м"),
+        ])
+        q = MaterialRecord(source_id="q1", raw_name="Кабель ВВГнг 3х2,5", unit="т")
+        result = matcher.match(q)
+        reasons = result.candidates[0].reasons if result.candidates else ()
+        self.assertFalse(
+            any("same unit" in r for r in reasons),
+            "should not award same-unit bonus for different units",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

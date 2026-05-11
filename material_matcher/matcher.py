@@ -14,6 +14,11 @@ FUZZY_MAX_EDITS = 1
 NUMERIC_CLOSE_RATIO = 0.2
 MIN_SCORE = 0.15
 
+# Character n-gram settings for morphological matching
+NGRAM_MIN = 2
+NGRAM_MAX = 4
+NGRAM_WEIGHT = 0.15
+
 
 class MaterialMatcher:
     def __init__(self, purchases: list[MaterialRecord]) -> None:
@@ -135,10 +140,11 @@ def _score_pair(
     score = 0.0
     reasons: list[str] = []
 
-    query_tokens = query.tokens
+    all_query_tokens = query.tokens
     purchase_tokens = set(purchase.tokens)
 
-    # TF-IDF token overlap
+    # TF-IDF token overlap (exclude purely numeric tokens — handled by numeric_proximity)
+    query_tokens = [t for t in all_query_tokens if not t.isdigit()]
     if query_tokens:
         numerator = 0.0
         denominator = 0.0
@@ -150,9 +156,20 @@ def _score_pair(
                 numerator += w
                 common.append(token)
         tfidf_score = numerator / denominator if denominator else 0.0
-        score += tfidf_score * 0.4
+        score += tfidf_score * 0.3
         if common:
             reasons.append(f"token overlap: {sorted(common)}")
+
+    # Character n-gram similarity (handles Russian morphology)
+    query_ngrams = _char_ngrams(query_tokens)
+    purchase_ngrams = _char_ngrams(list(purchase_tokens))
+    if query_ngrams and purchase_ngrams:
+        intersection = query_ngrams & purchase_ngrams
+        union = query_ngrams | purchase_ngrams
+        ngram_jaccard = len(intersection) / max(len(union), 1)
+        if ngram_jaccard > 0.01:
+            score += ngram_jaccard * NGRAM_WEIGHT
+            reasons.append(f"char ngram: {ngram_jaccard:.3f}")
 
     # Fuzzy token match for longer tokens (skipped for performance)
     # fuzzy_common: list[tuple[str, str]] = []
@@ -278,3 +295,13 @@ def _parse_num(text: str) -> float | None:
         return float(text)
     except ValueError:
         return None
+
+
+def _char_ngrams(tokens: list[str], min_n: int = NGRAM_MIN, max_n: int = NGRAM_MAX) -> set[str]:
+    ngrams: set[str] = set()
+    for token in tokens:
+        token = token.replace("-", "").replace("/", "")
+        for n in range(min_n, max_n + 1):
+            for i in range(len(token) - n + 1):
+                ngrams.add(token[i : i + n])
+    return ngrams
